@@ -3,9 +3,11 @@ import time
 
 import anyio
 import httpx
+import pytest_asyncio
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.classifier import ClassifierClient
-from app.models import MLStatus
+from app.models import Base, MLStatus
 from tests.helpers import audit_events, override_classifier, override_llm, scoring
 
 
@@ -26,7 +28,32 @@ async def test_maximum_length_prompt_completes_promptly(app, client, auth_header
     assert elapsed < 2.0
 
 
-async def test_concurrent_chats_are_not_starved(app, client, auth_headers):
+@pytest_asyncio.fixture
+async def file_db(app, tmp_path):
+    """Back the app with a file database whose sessions get their own connections.
+
+    The shared `app` fixture uses one in-memory connection (StaticPool) for every
+    session. Concurrent requests then interleave their transactions on that one
+    connection, and SQLite raises "cannot commit transaction - SQL statements in
+    progress" at random. Production gives each session its own pooled
+    connection; so does this.
+    """
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'gateway.db'}")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    app.state.engine = engine
+    app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+    yield
+    await engine.dispose()
+
+
+async def test_concurrent_chats_are_not_starved(app, file_db, client):
+    # Registered here rather than through auth_headers so the account is
+    # created in file_db's database regardless of fixture ordering.
+    credentials = {"email": "chatter@example.com", "password": "secret123"}
+    await client.post("/auth/register", json=credentials)
+    login = await client.post("/auth/login", json=credentials)
+    auth_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
     override_classifier(app, scoring(0.05, label="clean"))
     requests = 10
     provider_delay = 0.5
