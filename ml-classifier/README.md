@@ -62,6 +62,16 @@ band from 0.99 flags 97/104 attacks for the CISO at the cost of 14/150
 ordinary prompts. Report false positives to the model owner; retraining on
 Polish business prompts is the fix. Details in `docs/poc/raport-poc.md`.
 
+### `GET /metrics`
+
+Prometheus exposition. Besides the standard HTTP series it reports
+`promptguard_ml_inference_seconds` (time in `predict`, measured in the worker
+thread, so thread-pool queueing is excluded), `promptguard_ml_score_ratio` (the
+distribution of P(injection) in buckets of 0.1, with edges at the gateway's
+default review and block thresholds), and
+`promptguard_ml_model_info{model_version, stub}`, which lets dashboards show
+when the stub is being served.
+
 ## Configuration
 
 | Variable | Default | Meaning |

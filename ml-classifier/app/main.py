@@ -1,4 +1,5 @@
 import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,7 +9,8 @@ import torch
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 
 from app.config import Settings, get_settings
-from app.model import ModelBundle
+from app.metrics import INFERENCE_SECONDS, SCORE, record_model, setup_metrics
+from app.model import ModelBundle, Prediction
 from app.schemas import ClassifyRequest, ClassifyResponse
 
 logger = logging.getLogger(__name__)
@@ -37,6 +39,7 @@ async def lifespan(app: FastAPI):
     # One limiter for all requests: extra inferences queue rather than split
     # the CPU, which would make every request miss the gateway's budget.
     app.state.limiter = anyio.CapacityLimiter(settings.classifier_max_concurrency)
+    record_model(bundle)
     yield
 
 
@@ -48,6 +51,18 @@ def get_bundle(request: Request) -> ModelBundle:
 def get_limiter(request: Request) -> anyio.CapacityLimiter:
     """Return the inference limiter created in the lifespan."""
     return request.app.state.limiter
+
+
+def _timed_predict(bundle: ModelBundle, text: str) -> Prediction:
+    """Run the model in the worker thread and time only the model itself.
+
+    Timing here, not around run_sync, keeps thread-pool queueing out of the
+    inference histogram; end-to-end latency is in the HTTP metrics.
+    """
+    started = time.perf_counter()
+    prediction = bundle.predict(text)
+    INFERENCE_SECONDS.observe(time.perf_counter() - started)
+    return prediction
 
 
 def create_app() -> FastAPI:
@@ -71,12 +86,13 @@ def create_app() -> FastAPI:
         # its result is still returned even if the deadline passed meanwhile.
         with anyio.move_on_after(settings.classifier_queue_timeout_seconds):
             prediction = await anyio.to_thread.run_sync(
-                bundle.predict, body.text, limiter=limiter
+                _timed_predict, bundle, body.text, limiter=limiter
             )
         if prediction is None:
             raise HTTPException(
                 status.HTTP_503_SERVICE_UNAVAILABLE, detail="classifier busy"
             )
+        SCORE.observe(prediction.score)
         return ClassifyResponse(
             label=prediction.label,
             score=prediction.score,
@@ -92,6 +108,7 @@ def create_app() -> FastAPI:
             "stub": bundle.is_stub,
         }
 
+    setup_metrics(app)
     return app
 
 
