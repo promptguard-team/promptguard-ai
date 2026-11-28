@@ -12,3 +12,4 @@ httpx==0.28.1
 anyio==4.15.1
 prometheus-client==0.26.0
 prometheus-fastapi-instrumentator==7.1.0
+tzdata==2026.6
