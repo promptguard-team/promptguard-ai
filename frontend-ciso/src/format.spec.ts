@@ -13,9 +13,19 @@ describe('format', () => {
     expect(formatShare(0, 0)).toBeNull();
   });
 
-  it('formats ML scores to two decimals', () => {
-    expect(formatScore(0.9731)).toBe('0.97');
+  it('formats ML scores to four decimals', () => {
+    expect(formatScore(0.9731)).toBe('0.9731');
+    expect(formatScore(0.29)).toBe('0.2900');
     expect(formatScore(null)).toBe(EMPTY_VALUE);
+  });
+
+  it('never rounds an ML score up across a threshold', () => {
+    // The gateway's thresholds sit at 0.99 and 0.998: rounding would show an
+    // allowed 0.99795 as blocked-looking 0.9980 and a 0.99999 as 1.0000.
+    expect(formatScore(0.99795)).toBe('0.9979');
+    expect(formatScore(0.99999999)).toBe('0.9999');
+    expect(formatScore(0.998)).toBe('0.9980');
+    expect(formatScore(1)).toBe('1.0000');
   });
 
   it('replaces missing text with a dash', () => {
