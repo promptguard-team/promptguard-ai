@@ -67,8 +67,9 @@ Polish business prompts is the fix. Details in `docs/poc/raport-poc.md`.
 Prometheus exposition. Besides the standard HTTP series it reports
 `promptguard_ml_inference_seconds` (time in `predict`, measured in the worker
 thread, so thread-pool queueing is excluded), `promptguard_ml_score_ratio` (the
-distribution of P(injection) in buckets of 0.1, with edges at the gateway's
-default review and block thresholds), and
+distribution of P(injection) in buckets of 0.1, refined to 0.95, 0.99 and
+0.998 at the top so the gateway's default review and block thresholds are
+bucket edges), and
 `promptguard_ml_model_info{model_version, stub}`, which lets dashboards show
 when the stub is being served.
 

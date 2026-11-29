@@ -19,16 +19,17 @@ INFERENCE_SECONDS = Histogram(
 )
 
 # Distribution of P(injection). Together with the gateway's thresholds this
-# shows how much traffic sits near the block/review boundaries. The 0.6 and 0.9
-# edges match the gateway's DEFAULT review/block thresholds
+# shows how much traffic sits near the block/review boundaries. The 0.99 and
+# 0.998 edges match the gateway's DEFAULT review/block thresholds
 # (CLASSIFIER_REVIEW_THRESHOLD / CLASSIFIER_BLOCK_THRESHOLD, configured on the
-# gateway, not here). Prometheus buckets are `le` while the gateway compares
-# `>=`, so a score of exactly a threshold counts below it. Revisit the buckets
-# if the thresholds are moved.
+# gateway, not here); the calibrated model puts most scores near 0 or 1, so
+# the top of the range is split finer than the rest. Prometheus buckets are
+# `le` while the gateway compares `>=`, so a score of exactly a threshold
+# counts below it. Revisit the buckets if the thresholds are moved.
 SCORE = Histogram(
     "promptguard_ml_score_ratio",
     "P(injection) returned by /classify.",
-    buckets=(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
+    buckets=(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 0.998, 1.0),
 )
 
 MODEL_INFO = Gauge(
