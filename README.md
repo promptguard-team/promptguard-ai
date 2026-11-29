@@ -33,7 +33,39 @@ You do not need a local k8s cluster for development. We use Docker.
      `openssl rand -hex 32`
 2. Run the entire environment with:
    `docker compose up --build`
-3. Applications will be available on their respective ports (details in the terminal).
+3. Open the applications:
+
+   | What | URL |
+   |---|---|
+   | Chat | http://localhost:8080/ |
+   | CISO panel | http://localhost:8080/ciso/ (needs the `ciso` role, see `docs/LOCAL_SETUP_PL.md`) |
+   | Prometheus | http://localhost:9090 |
+   | Grafana | http://localhost:3000 (`admin` / `admin` on first login; dashboard *PromptGuard*) |
+
+   Grafana comes up with the Prometheus datasource and the *PromptGuard*
+   dashboard provisioned from `grafana/`. Edit the JSON there, not in the UI:
+   changes made in Grafana are not saved back.
+
+### Running on Windows
+
+* **`docker compose up --build` fails with `additional privileges requested:
+  pass "--allow=fs.read=...\Dockerfile"`.** Compose builds through buildx
+  bake, which compares paths case-sensitively. A terminal opened as `c:\...`
+  (VS Code does this) gives the build context a lowercase drive letter while
+  the Dockerfile path gets an uppercase one, so bake treats the Dockerfile as
+  outside the context. Change into the repository with an uppercase drive
+  letter and run compose again:
+
+  ```powershell
+  cd C:\path\to\promptguard-ai
+  docker compose up --build
+  ```
+
+* **Frontend edits do not reload.** Docker Desktop on Windows does not pass
+  file-change events into bind mounts, so the Vite dev servers never see an
+  edit. Set `VITE_WATCH_POLLING=true` in `.env` and recreate the `chat` and
+  `ciso` containers (`docker compose up -d chat ciso`). Polling costs some CPU,
+  so it is off by default.
 
 ### Database schema (Alembic)
 
