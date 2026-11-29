@@ -28,6 +28,7 @@ const columns = computed<QTableColumn<AuditEventSummary>[]>(() => [
     field: 'created_at',
     align: 'left',
     format: (value: string) => formatDateTime(value),
+    classes: 'tabular text-no-wrap',
   },
   { name: 'user_email', label: t('events.columns.user'), field: 'user_email', align: 'left' },
   { name: 'action', label: t('events.columns.action'), field: 'action', align: 'left' },
@@ -45,6 +46,7 @@ const columns = computed<QTableColumn<AuditEventSummary>[]>(() => [
     field: 'ml_score',
     align: 'right',
     format: formatScore,
+    classes: 'tabular',
   },
   {
     name: 'ml_label',
@@ -59,6 +61,7 @@ const columns = computed<QTableColumn<AuditEventSummary>[]>(() => [
     field: 'ml_model_version',
     align: 'left',
     format: orEmpty,
+    classes: 'text-muted',
   },
   { name: 'flagged', label: t('events.columns.flagged'), field: 'flagged', align: 'center' },
   { name: 'details', label: '', field: 'id', align: 'right' },
@@ -90,6 +93,7 @@ function paginationLabel(first: number, last: number, total: number): string {
   <q-table
     flat
     bordered
+    class="events-table"
     row-key="id"
     :rows="page?.items ?? []"
     :columns="columns"
@@ -110,7 +114,7 @@ function paginationLabel(first: number, last: number, total: number): string {
           flat
           dense
           no-caps
-          class="q-px-xs"
+          class="events-table__user"
           data-test="user-link"
           :label="cell.value"
           :aria-label="t('events.filterByUser', { email: cell.value })"

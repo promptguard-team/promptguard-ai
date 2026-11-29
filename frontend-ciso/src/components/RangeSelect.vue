@@ -19,5 +19,6 @@ const options = computed(() =>
     unelevated
     dense
     toggle-color="primary"
+    class="segmented"
   />
 </template>

@@ -77,12 +77,12 @@ function backToList(): void {
         <q-card-section>
           <dl class="event-meta" data-test="event-meta">
             <div v-for="item in meta" :key="item.key" class="event-meta__item">
-              <dt class="text-caption text-grey-7">{{ item.label }}</dt>
-              <dd class="text-body2">{{ item.value }}</dd>
+              <dt class="event-meta__label text-muted">{{ item.label }}</dt>
+              <dd class="text-body2 tabular">{{ item.value }}</dd>
             </div>
             <div class="event-meta__item">
-              <dt class="text-caption text-grey-7">{{ t('events.columns.action') }}</dt>
-              <dd class="text-body2">{{ t(`actions.${event.data.action}`) }}</dd>
+              <dt class="event-meta__label text-muted">{{ t('events.columns.action') }}</dt>
+              <dd class="text-body2 tabular">{{ t(`actions.${event.data.action}`) }}</dd>
             </div>
           </dl>
         </q-card-section>
@@ -90,18 +90,18 @@ function backToList(): void {
 
       <q-card flat bordered class="q-mb-md">
         <q-card-section>
-          <div class="text-subtitle2 q-mb-sm">{{ t('events.detail.prompt') }}</div>
+          <div class="section-title q-mb-sm">{{ t('events.detail.prompt') }}</div>
           <pre class="event-text" data-test="event-prompt">{{ event.data.prompt }}</pre>
         </q-card-section>
       </q-card>
 
       <q-card flat bordered>
         <q-card-section>
-          <div class="text-subtitle2 q-mb-sm">{{ t('events.detail.response') }}</div>
+          <div class="section-title q-mb-sm">{{ t('events.detail.response') }}</div>
           <pre v-if="event.data.response !== null" class="event-text" data-test="event-response">{{
             event.data.response
           }}</pre>
-          <div v-else class="text-grey-7 text-italic" data-test="event-response">
+          <div v-else class="text-muted text-italic" data-test="event-response">
             {{ t('events.detail.noResponse') }}
           </div>
         </q-card-section>
@@ -126,9 +126,17 @@ function backToList(): void {
     margin: 2px 0 0
     overflow-wrap: anywhere
 
+.event-meta__label
+  font-size: 12px
+  font-weight: 500
+
 .event-text
   margin: 0
+  padding: 12px 14px
+  border-radius: 8px
+  background: rgba(127, 127, 127, 0.1)
   font-family: inherit
+  line-height: 1.6
   white-space: pre-wrap
   overflow-wrap: anywhere
 </style>

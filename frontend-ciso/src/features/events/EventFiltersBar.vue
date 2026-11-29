@@ -95,6 +95,7 @@ function setMlStatus(value: MlChoice): void {
         unelevated
         dense
         toggle-color="primary"
+        class="segmented"
         @update:model-value="setRange"
       />
     </div>

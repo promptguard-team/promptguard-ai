@@ -21,7 +21,7 @@ const { t } = useI18n();
     >
       <q-item-section>
         <q-item-label class="ellipsis">{{ event.user_email }}</q-item-label>
-        <q-item-label caption>
+        <q-item-label caption class="tabular">
           {{ formatDateTime(event.created_at) }} · {{ orEmpty(event.rule) }}
         </q-item-label>
       </q-item-section>
@@ -30,7 +30,7 @@ const { t } = useI18n();
       </q-item-section>
     </q-item>
   </q-list>
-  <div v-else class="text-grey-6 text-body2 q-pa-md" data-test="recent-empty">
+  <div v-else class="text-muted text-body2 q-pa-md" data-test="recent-empty">
     {{ t('dashboard.noBlocks') }}
   </div>
 </template>

@@ -82,7 +82,7 @@ function openEvent(eventId: string): void {
 
     <ErrorBanner v-if="stats.error" class="q-mb-md" @retry="stats.run" />
     <div class="row q-col-gutter-md q-mb-md">
-      <div class="col-12 col-sm-6 col-lg-3">
+      <div class="col-6 col-lg-3">
         <KpiTile
           :label="t('dashboard.kpi.total')"
           :value="total"
@@ -91,7 +91,7 @@ function openEvent(eventId: string): void {
           :loading="stats.loading"
         />
       </div>
-      <div class="col-12 col-sm-6 col-lg-3">
+      <div class="col-6 col-lg-3">
         <KpiTile
           :label="t('dashboard.kpi.blocked')"
           :value="blocked"
@@ -101,7 +101,7 @@ function openEvent(eventId: string): void {
           :loading="stats.loading"
         />
       </div>
-      <div class="col-12 col-sm-6 col-lg-3">
+      <div class="col-6 col-lg-3">
         <KpiTile
           :label="t('dashboard.kpi.flagged')"
           :value="statsData?.flagged ?? null"
@@ -110,7 +110,7 @@ function openEvent(eventId: string): void {
           :loading="stats.loading"
         />
       </div>
-      <div class="col-12 col-sm-6 col-lg-3">
+      <div class="col-6 col-lg-3">
         <KpiTile
           :label="t('dashboard.kpi.mlUnavailable')"
           :value="statsData?.ml_unavailable ?? null"
@@ -124,8 +124,10 @@ function openEvent(eventId: string): void {
 
     <div class="row q-col-gutter-md q-mb-md">
       <div class="col-12 col-lg-8">
-        <q-card flat bordered>
-          <q-card-section class="text-subtitle1">{{ t('dashboard.trend') }}</q-card-section>
+        <q-card flat bordered class="full-height">
+          <q-card-section class="section-title q-pb-none">{{
+            t('dashboard.trend')
+          }}</q-card-section>
           <q-card-section>
             <ErrorBanner v-if="trend.error" @retry="trend.run" />
             <TrendChart v-else-if="trend.data" :series="trend.data" />
@@ -134,10 +136,12 @@ function openEvent(eventId: string): void {
         </q-card>
       </div>
       <div class="col-12 col-lg-4">
-        <q-card flat bordered>
-          <q-card-section class="text-subtitle1">{{ t('dashboard.distribution') }}</q-card-section>
+        <q-card flat bordered class="full-height">
+          <q-card-section class="section-title q-pb-none">{{
+            t('dashboard.distribution')
+          }}</q-card-section>
           <q-card-section>
-            <p v-if="stats.error" class="text-grey-7 q-mb-none" data-test="donut-error">
+            <p v-if="stats.error" class="text-muted q-mb-none" data-test="donut-error">
               {{ t('common.loadError') }}
             </p>
             <ActionDonut v-else-if="stats.data" :counts="stats.data.by_action" />
@@ -149,7 +153,7 @@ function openEvent(eventId: string): void {
 
     <q-card flat bordered>
       <q-card-section class="row items-center">
-        <div class="text-subtitle1">{{ t('dashboard.recentBlocks') }}</div>
+        <div class="section-title">{{ t('dashboard.recentBlocks') }}</div>
         <q-space />
         <q-btn
           flat

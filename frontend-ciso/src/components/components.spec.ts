@@ -33,9 +33,10 @@ describe('RangeSelect', () => {
 
 describe('ActionBadge', () => {
   it.each([
-    ['allowed', 'Dozwolone', 'bg-positive'],
-    ['blocked_prompt', 'Zablokowany prompt', 'bg-negative'],
-    ['provider_error', 'Błąd dostawcy', 'bg-grey-7'],
+    ['allowed', 'Dozwolone', 'action-badge--allowed'],
+    ['blocked_prompt', 'Zablokowany prompt', 'action-badge--blocked_prompt'],
+    ['blocked_response', 'Zablokowana odpowiedź', 'action-badge--blocked_response'],
+    ['provider_error', 'Błąd dostawcy', 'action-badge--provider_error'],
   ] as const)('renders %s', (action, label, colorClass) => {
     const wrapper = mount(ActionBadge, { props: { action }, global });
 

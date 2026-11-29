@@ -22,6 +22,7 @@ const options = computed<ChartOptions<'bar'>>(() => {
   return {
     responsive: true,
     maintainAspectRatio: false,
+    datasets: { bar: { maxBarThickness: 40 } },
     plugins: { legend: { position: 'bottom', labels: { color: theme.text } } },
     scales: {
       x: { stacked: true, ticks: { color: theme.text }, grid: { display: false } },

@@ -21,7 +21,9 @@ const data = computed<ChartData<'doughnut', number[], string>>(() => ({
     {
       data: AUDIT_ACTIONS.map((action) => props.counts[action]),
       backgroundColor: AUDIT_ACTIONS.map((action) => ACTION_COLORS[action]),
-      borderWidth: 0,
+      // A ring of the card colour separates the segments.
+      borderWidth: 2,
+      borderColor: $q.dark.isActive ? '#1e1f24' : '#ffffff',
     },
   ],
 }));
@@ -29,7 +31,7 @@ const data = computed<ChartData<'doughnut', number[], string>>(() => ({
 const options = computed<ChartOptions<'doughnut'>>(() => ({
   responsive: true,
   maintainAspectRatio: false,
-  cutout: '65%',
+  cutout: '70%',
   plugins: {
     legend: { position: 'bottom', labels: { color: chartTheme($q.dark.isActive).text } },
   },
@@ -37,7 +39,7 @@ const options = computed<ChartOptions<'doughnut'>>(() => ({
 </script>
 
 <template>
-  <div v-if="total === 0" class="text-grey-6 text-body2 q-pa-md" data-test="donut-empty">
+  <div v-if="total === 0" class="text-muted text-body2 q-pa-md" data-test="donut-empty">
     {{ t('dashboard.noEvents') }}
   </div>
   <div v-else class="chart-box">

@@ -13,19 +13,45 @@ defineProps<{
 </script>
 
 <template>
-  <q-card flat bordered>
-    <q-card-section class="row items-center no-wrap">
-      <div class="col">
-        <div class="text-caption text-grey-6">{{ label }}</div>
-        <q-skeleton v-if="loading" type="text" width="72px" class="text-h5" />
-        <template v-else>
-          <div class="text-h5 text-weight-medium" data-test="kpi-value">
-            {{ value === null ? EMPTY_VALUE : formatCount(value) }}
-          </div>
-          <div v-if="share" class="text-caption text-grey-6" data-test="kpi-share">{{ share }}</div>
-        </template>
+  <q-card flat bordered class="kpi full-height">
+    <q-card-section class="kpi__body">
+      <div class="kpi__label text-muted">
+        <q-icon :name="icon" :color="color" size="18px" aria-hidden="true" />
+        <span>{{ label }}</span>
       </div>
-      <q-avatar :color="color" text-color="white" :icon="icon" size="44px" rounded />
+      <q-skeleton v-if="loading" type="text" width="72px" class="kpi__value" />
+      <template v-else>
+        <div class="kpi__value tabular" data-test="kpi-value">
+          {{ value === null ? EMPTY_VALUE : formatCount(value) }}
+        </div>
+        <div v-if="share" class="kpi__share text-muted tabular" data-test="kpi-share">
+          {{ share }}
+        </div>
+      </template>
     </q-card-section>
   </q-card>
 </template>
+
+<style scoped lang="sass">
+.kpi__body
+  display: flex
+  flex-direction: column
+  gap: 6px
+  padding: 16px 20px 18px
+
+.kpi__label
+  display: flex
+  align-items: center
+  gap: 8px
+  font-size: 13px
+  font-weight: 500
+
+.kpi__value
+  font-size: 30px
+  font-weight: 600
+  line-height: 1.1
+  letter-spacing: -0.02em
+
+.kpi__share
+  font-size: 12px
+</style>

@@ -31,7 +31,7 @@ async function logout(): Promise<void> {
 <template>
   <q-layout view="lHh LpR lFf">
     <q-header bordered :class="$q.dark.isActive ? 'bg-dark text-white' : 'bg-white text-dark'">
-      <q-toolbar>
+      <q-toolbar class="q-px-md" style="min-height: 56px">
         <q-btn
           flat
           round
@@ -42,7 +42,7 @@ async function logout(): Promise<void> {
           :aria-expanded="drawerOpen"
           @click="drawerOpen = !drawerOpen"
         />
-        <q-toolbar-title class="text-weight-medium" data-test="title">{{ title }}</q-toolbar-title>
+        <q-toolbar-title class="page-title" data-test="title">{{ title }}</q-toolbar-title>
         <q-btn
           flat
           round
@@ -51,7 +51,9 @@ async function logout(): Promise<void> {
           :aria-label="t('layout.toggleTheme')"
           @click="toggleTheme"
         />
-        <span class="q-mx-sm text-body2 gt-xs" data-test="user-email">{{ auth.user?.email }}</span>
+        <span class="q-mx-sm text-body2 text-muted gt-xs" data-test="user-email">{{
+          auth.user?.email
+        }}</span>
         <q-btn
           flat
           dense
@@ -72,8 +74,9 @@ async function logout(): Promise<void> {
       :width="240"
       class="admin-drawer"
     >
-      <div class="q-px-lg q-py-lg text-h6 text-white">
-        PromptGuard <span class="text-primary">CISO</span>
+      <div class="admin-brand">
+        <span class="brand-mark" aria-hidden="true"><q-icon name="shield" size="18px" /></span>
+        <span>PromptGuard <span class="text-blue-4">CISO</span></span>
       </div>
       <nav :aria-label="t('layout.navigation')">
         <q-list>

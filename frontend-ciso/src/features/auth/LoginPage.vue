@@ -63,9 +63,12 @@ async function submit(): Promise<void> {
     <q-page-container>
       <q-page class="flex flex-center">
         <q-card flat bordered class="login-card">
-          <q-card-section>
-            <div class="text-h6">{{ t('app.name') }}</div>
-            <div class="text-subtitle2 text-grey-6">{{ t('login.title') }}</div>
+          <q-card-section class="login-card__head">
+            <span class="brand-mark brand-mark--lg" aria-hidden="true">
+              <q-icon name="shield" size="24px" />
+            </span>
+            <h1 class="login-card__title">{{ t('app.name') }}</h1>
+            <div class="text-body2 text-muted">{{ t('login.title') }}</div>
           </q-card-section>
 
           <q-card-section v-if="reasonMessage && !error" class="q-pt-none">
@@ -84,7 +87,6 @@ async function submit(): Promise<void> {
                 v-model="email"
                 type="email"
                 outlined
-                dense
                 autocomplete="username"
                 :label="t('login.email')"
                 :rules="[(v: string) => !!v?.trim() || t('login.required')]"
@@ -93,7 +95,6 @@ async function submit(): Promise<void> {
                 v-model="password"
                 type="password"
                 outlined
-                dense
                 autocomplete="current-password"
                 :label="t('login.password')"
                 :rules="[(v: string) => !!v || t('login.required')]"
@@ -111,6 +112,7 @@ async function submit(): Promise<void> {
                 color="primary"
                 unelevated
                 no-caps
+                class="login-card__submit"
                 :loading="submitting"
                 :label="t('login.submit')"
               />
@@ -125,6 +127,24 @@ async function submit(): Promise<void> {
 <style scoped lang="sass">
 .login-card
   width: 100%
-  max-width: 380px
+  max-width: 400px
   margin: 16px
+  padding: 12px 8px
+
+.login-card__head
+  display: flex
+  flex-direction: column
+  align-items: flex-start
+  gap: 4px
+
+.login-card__title
+  margin: 12px 0 0
+  font-size: 22px
+  font-weight: 600
+  line-height: 1.3
+  letter-spacing: -0.01em
+
+.login-card__submit
+  min-height: 44px
+  font-weight: 600
 </style>
