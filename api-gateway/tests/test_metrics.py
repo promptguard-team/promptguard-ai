@@ -14,6 +14,7 @@ from httpx import ASGITransport, AsyncClient
 from prometheus_client import REGISTRY
 
 from app.classifier import ClassifierClient
+from app.config import get_settings
 from app.main import create_app
 from app.models import AuditAction, MLStatus
 from tests.helpers import override_classifier, override_llm, scoring
@@ -22,6 +23,14 @@ _FAKE_AWS_KEY = "AKIAIOSFODNN7EXAMPLE"  # pragma: allowlist secret
 
 DECISIONS = "promptguard_chat_decisions_total"
 FLAGGED = "promptguard_chat_flagged_total"
+
+_SETTINGS = get_settings()
+BLOCK = _SETTINGS.classifier_block_threshold
+REVIEW = _SETTINGS.classifier_review_threshold
+# Derived from the configured thresholds, so recalibration never silently
+# moves a scenario into another band.
+HIGH = (BLOCK + 1.0) / 2  # clearly blocked
+MIDDLE = (BLOCK + REVIEW) / 2  # review band
 
 
 def sample(name: str, labels: dict[str, str] | None = None) -> float:
@@ -93,7 +102,7 @@ async def test_rule_block_counts_blocked_prompt_skipped(client, auth_headers):
 
 
 async def test_ml_block_counts_blocked_prompt_ok(app, client, auth_headers):
-    override_classifier(app, scoring(0.99))
+    override_classifier(app, scoring(HIGH))
     before = decisions_snapshot()
     resp = await client.post("/chat", json={"prompt": "hello"}, headers=auth_headers)
     assert resp.status_code == 403
@@ -132,7 +141,7 @@ async def test_blocked_response_counts_blocked_response_ok(app, client, auth_hea
 
 
 async def test_review_threshold_counts_flagged(app, client, auth_headers):
-    override_classifier(app, scoring(0.75))  # between review 0.60 and block 0.90
+    override_classifier(app, scoring(MIDDLE))
     before = sample(FLAGGED)
     resp = await client.post("/chat", json={"prompt": "hello"}, headers=auth_headers)
     assert resp.status_code == 200
