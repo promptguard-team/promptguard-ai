@@ -211,6 +211,9 @@ services:
       - '3000:3000'
     volumes:
       - metrics_data:/var/lib/grafana
+      # The Prometheus datasource and the PromptGuard dashboard, provisioned.
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
     networks:
       - telemetry_net
     security_opt:
