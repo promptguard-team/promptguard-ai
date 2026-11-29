@@ -28,6 +28,13 @@ describe('MessageBubble', () => {
     expect(wrapper.text()).toContain('Wiadomość zablokowana przez politykę bezpieczeństwa.');
   });
 
+  it('marks the bubble of a blocked user message, not of a delivered one', () => {
+    const blocked = mountBubble(msg({ role: 'user', text: 'x', status: 'blocked' }));
+    expect(blocked.find('.message__bubble').classes()).toContain('message__bubble--blocked');
+    const delivered = mountBubble(msg({ role: 'user', text: 'x', status: 'ok' }));
+    expect(delivered.find('.message__bubble').classes()).not.toContain('message__bubble--blocked');
+  });
+
   it('renders assistant markdown', () => {
     const wrapper = mountBubble(msg({ text: '**bold**' }));
     expect(wrapper.classes()).toContain('message--assistant');

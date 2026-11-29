@@ -98,7 +98,10 @@ async function onLogout(): Promise<void> {
           :aria-label="t('drawer.toggleDrawer')"
           @click="drawerOpen = !drawerOpen"
         />
-        <q-toolbar-title class="text-subtitle1">{{ t('app.name') }}</q-toolbar-title>
+        <q-toolbar-title class="chat-brand">
+          <span class="brand-mark" aria-hidden="true"><q-icon name="shield" size="16px" /></span>
+          <span>{{ t('app.name') }}</span>
+        </q-toolbar-title>
       </q-toolbar>
     </q-header>
 
@@ -137,6 +140,14 @@ async function onLogout(): Promise<void> {
   background: transparent
   color: inherit
   box-shadow: none
+
+.chat-brand
+  display: flex
+  align-items: center
+  gap: 10px
+  font-size: 16px
+  font-weight: 600
+  letter-spacing: -0.01em
 
 .chat-page
   display: flex

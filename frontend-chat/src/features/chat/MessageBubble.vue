@@ -25,7 +25,10 @@ const errorCopy = computed(() =>
 <template>
   <div class="message" :class="`message--${message.role}`">
     <template v-if="message.role === 'user'">
-      <div class="message__bubble">
+      <div
+        class="message__bubble"
+        :class="{ 'message__bubble--blocked': message.status === 'blocked' }"
+      >
         <div class="message__text">{{ message.text }}</div>
       </div>
       <div v-if="message.status === 'blocked'" class="message__note message__note--warning">
@@ -84,6 +87,12 @@ const errorCopy = computed(() =>
   padding: 10px 14px
   border-radius: 16px
   background: rgba(127, 127, 127, 0.18)
+
+// Never delivered: the text stays readable, the frame says it went no further.
+.message__bubble--blocked
+  background: rgba(245, 158, 11, 0.08)
+  outline: 1px dashed rgba(245, 158, 11, 0.55)
+  outline-offset: -1px
 
 .message__text
   white-space: pre-wrap

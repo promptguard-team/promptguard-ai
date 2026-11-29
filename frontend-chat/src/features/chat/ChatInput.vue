@@ -116,8 +116,12 @@ function onKeydown(event: KeyboardEvent): void {
   border-radius: 16px
   border: 1px solid rgba(127, 127, 127, 0.35)
   background: var(--q-dark)
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out
   body.body--light &
     background: #fff
+  &:focus-within
+    border-color: rgba(59, 130, 246, 0.7)
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15)
 
 .chat-input__field
   width: 100%
@@ -127,8 +131,14 @@ function onKeydown(event: KeyboardEvent): void {
   background: transparent
   color: inherit
   font: inherit
+  padding: 2px 4px
   line-height: var(--chat-input-line-height)
   max-height: calc(var(--chat-input-max-rows) * var(--chat-input-line-height))
+  &::placeholder
+    color: #9ca3af
+    opacity: 1
+  body.body--light &::placeholder
+    color: #6b7280
 
 .chat-input__footer
   display: flex

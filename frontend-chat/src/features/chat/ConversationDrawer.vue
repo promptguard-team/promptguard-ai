@@ -34,10 +34,17 @@ const { t } = useI18n();
       />
     </div>
 
-    <q-scroll-area class="col">
+    <!-- The content is absolutely positioned and would grow with a long title; pin its width. -->
+    <q-scroll-area
+      class="col"
+      :content-style="{ width: '100%' }"
+      :content-active-style="{ width: '100%' }"
+    >
       <q-list dense padding>
-        <q-item-label header class="text-grey-6">{{ t('drawer.conversations') }}</q-item-label>
-        <q-item v-if="conversations.length === 0" class="text-grey-6">
+        <q-item-label header class="text-muted drawer__header">{{
+          t('drawer.conversations')
+        }}</q-item-label>
+        <q-item v-if="conversations.length === 0" class="text-muted">
           <q-item-section>{{ t('drawer.empty') }}</q-item-section>
         </q-item>
         <q-item
@@ -80,7 +87,7 @@ const { t } = useI18n();
 
     <q-separator />
     <div class="row no-wrap items-center q-pa-sm q-gutter-xs">
-      <q-icon name="account_circle" size="22px" class="text-grey-6" />
+      <q-icon name="account_circle" size="22px" class="text-muted" />
       <div class="col ellipsis text-caption" :title="userEmail">{{ userEmail }}</div>
       <q-btn
         flat
@@ -105,6 +112,11 @@ const { t } = useI18n();
 </template>
 
 <style scoped lang="sass">
+.drawer__header
+  font-size: 12px
+  font-weight: 600
+  padding-bottom: 8px
+
 .drawer__item
   border-radius: 8px
   margin: 0 8px

@@ -7,6 +7,10 @@ const { t } = useI18n();
 <template>
   <div class="empty-state">
     <h1 class="empty-state__greeting">{{ t('chat.greeting') }}</h1>
+    <p class="empty-state__note text-muted">
+      <q-icon name="verified_user" size="16px" aria-hidden="true" />
+      <span data-test="protected">{{ t('chat.protected') }}</span>
+    </p>
     <div class="empty-state__input">
       <slot />
     </div>
@@ -29,9 +33,20 @@ const { t } = useI18n();
   font-size: 28px
   font-weight: 500
   line-height: 1.2
-  letter-spacing: normal
-  margin: 0 0 24px
+  letter-spacing: -0.01em
+  margin: 0 0 8px
   text-align: center
+
+.empty-state__note
+  max-width: 36ch
+  margin: 0 0 28px
+  font-size: 14px
+  line-height: 1.5
+  text-align: center
+  text-wrap: balance
+  .q-icon
+    margin-right: 6px
+    vertical-align: -3px
 
 .empty-state__input
   width: 100%

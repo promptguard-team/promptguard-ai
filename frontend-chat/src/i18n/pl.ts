@@ -26,6 +26,7 @@ export const pl = {
   },
   chat: {
     greeting: 'W czym mogę pomóc?',
+    protected: 'Wiadomości sprawdza PromptGuard, zanim trafią do modelu.',
     placeholder: 'Napisz wiadomość…',
     send: 'Wyślij',
     retry: 'Ponów',
