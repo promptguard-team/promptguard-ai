@@ -6,3 +6,5 @@
 models/xlm-roberta-pi/
 # Evaluation data is for offline scripts, never part of the image.
 data/
+# Training notebooks are run by hand, never part of the image.
+training/

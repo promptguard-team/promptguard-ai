@@ -164,9 +164,30 @@ open. At compose's limit of 2 CPUs, 8 windows (2.8 s) blows that budget and 4
 3 (about 1.1 s). Re-measure on your hardware with `python -m scripts.benchmark`
 whenever the model, the CPU limit or the cap changes.
 
+## Training
+
+The served model was fine-tuned from `xlm-roberta-base` with the notebooks in
+[`training/`](training/) (from PR #62). They are reference material, not part of
+the service image, and are run by hand (for example in Colab, on a GPU):
+
+* `clean_dataset.ipynb` — explores and checks the
+  [`S-Labs/prompt-injection-dataset`](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset):
+  empty rows, duplicates, class balance and very short prompts.
+* `fine_tuning-xlm-roberta.ipynb` — adds short Polish/English greetings (and
+  a few short attacks) to the training split, fine-tunes for binary
+  classification (`0 = safe`, `1 = attack`) on sequences truncated to 256
+  tokens, evaluates on the test split, plots a confusion matrix and pushes the
+  model to Hugging Face.
+* `example_inference.py` — scores a few prompts with the published model
+  through a `transformers` pipeline (`pip install transformers torch`). Its
+  0.80 threshold is for the demo only; the service never applies one, the
+  gateway does.
+
+Inference needs about 1.5–2 GB of free RAM (or VRAM on a GPU).
+
 ## Delivering a new model version
 
-1. Push the model to Hugging Face.
+1. Train the model (see [Training](#training)) and push it to Hugging Face.
 2. Update `models/xlm-roberta-pi.card.json`: `source.revision`, the four sha256
    values and `model_version`. `model_version` is limited to 64 characters and
    is written to every audit row.
