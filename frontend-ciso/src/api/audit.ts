@@ -38,6 +38,13 @@ export interface AuditEventSummary {
   flagged: boolean;
 }
 
+/** One event with its text. Matched secrets arrive already redacted by the gateway. */
+export interface AuditEventDetail extends AuditEventSummary {
+  prompt: string;
+  /** Null when no reply was produced (blocked prompt, provider error). */
+  response: string | null;
+}
+
 export interface AuditEventPage {
   items: AuditEventSummary[];
   total: number;
@@ -95,6 +102,10 @@ export function listEvents(params: EventListParams, signal?: AbortSignal): Promi
       offset: params.offset,
     },
   });
+}
+
+export function getEvent(id: string, signal?: AbortSignal): Promise<AuditEventDetail> {
+  return request<AuditEventDetail>('GET', `/audit/events/${encodeURIComponent(id)}`, { signal });
 }
 
 export function getStats(range: TimeRange, signal?: AbortSignal): Promise<AuditStats> {

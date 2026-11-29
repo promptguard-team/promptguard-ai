@@ -58,6 +58,11 @@ const seeAllLink = computed(() => ({
     actions: [...BLOCKED_ACTIONS],
   }),
 }));
+
+// The detail page's "back" leads to the blocked events of this range.
+function openEvent(eventId: string): void {
+  void router.push({ name: 'event', params: { id: eventId }, query: seeAllLink.value.query });
+}
 </script>
 
 <template>
@@ -158,7 +163,7 @@ const seeAllLink = computed(() => ({
       </q-card-section>
       <q-card-section class="q-pt-none">
         <ErrorBanner v-if="recent.error" @retry="recent.run" />
-        <RecentBlocks v-else-if="recent.data" :items="recent.data.items" />
+        <RecentBlocks v-else-if="recent.data" :items="recent.data.items" @open="openEvent" />
         <q-skeleton v-else height="120px" />
       </q-card-section>
     </q-card>

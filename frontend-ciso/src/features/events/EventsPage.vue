@@ -30,6 +30,11 @@ function onPaginate(page: number, pageSize: PageSize): void {
 function onFilterUser(userId: string, userEmail: string): void {
   onFilterChange({ userId, userEmail });
 }
+
+// The detail page hands the query back on "back", so the list returns as it was left.
+function onOpen(eventId: string): void {
+  void router.push({ name: 'event', params: { id: eventId }, query: route.query });
+}
 </script>
 
 <template>
@@ -47,6 +52,7 @@ function onFilterUser(userId: string, userEmail: string): void {
       :filters="filters"
       @paginate="onPaginate"
       @filter-user="onFilterUser"
+      @open="onOpen"
     />
   </q-page>
 </template>

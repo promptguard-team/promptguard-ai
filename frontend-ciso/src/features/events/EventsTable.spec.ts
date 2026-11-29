@@ -57,6 +57,16 @@ describe('EventsTable', () => {
     expect(wrapper.emitted('filterUser')).toEqual([['u1', 'jan@example.com']]);
   });
 
+  it('opens an event from its details button', async () => {
+    const wrapper = mountTable();
+
+    const button = wrapper.get('[data-test="details"]');
+    expect(button.attributes('aria-label')).toBe('Szczegóły zdarzenia');
+    await button.trigger('click');
+
+    expect(wrapper.emitted('open')).toEqual([['e1']]);
+  });
+
   it('shows the empty message', () => {
     expect(mountTable({ items: [], total: 0, limit: 25, offset: 0 }).text()).toContain(
       'Brak zdarzeń dla wybranych filtrów.',

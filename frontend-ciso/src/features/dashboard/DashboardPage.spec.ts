@@ -8,6 +8,7 @@ import { ApiError } from '@/api/client';
 import RangeSelect from '@/components/RangeSelect.vue';
 import { appPlugins } from '@/test/plugins';
 import DashboardPage from './DashboardPage.vue';
+import RecentBlocks from './RecentBlocks.vue';
 
 vi.mock('@/api/audit', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/api/audit')>();
@@ -37,6 +38,7 @@ async function mountAt(path: string) {
     routes: [
       { path: '/', component: DashboardPage },
       { path: '/events', component: { render: () => h('div') } },
+      { path: '/events/:id', name: 'event', component: { render: () => h('div') } },
     ],
   });
   await router.push(path);
@@ -139,6 +141,17 @@ describe('DashboardPage', () => {
     expect(wrapper.findAll('[role="alert"]')).toHaveLength(1);
     expect(wrapper.find('[data-test="donut-error"]').exists()).toBe(true);
     expect(wrapper.find('[data-test="doughnut-chart"]').exists()).toBe(false);
+  });
+
+  it('opens a recent block with the blocked-events list to go back to', async () => {
+    const { wrapper, router } = await mountAt('/?range=24h');
+
+    wrapper.findComponent(RecentBlocks).vm.$emit('open', 'e1');
+    await flushPromises();
+
+    expect(router.currentRoute.value.fullPath).toBe(
+      '/events/e1?range=24h&action=blocked_prompt&action=blocked_response',
+    );
   });
 
   it('shows an empty share when there were no requests', async () => {

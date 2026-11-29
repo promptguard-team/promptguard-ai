@@ -20,7 +20,10 @@ const UUID = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
 async function mountAt(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/events', component: EventsPage }],
+    routes: [
+      { path: '/events', name: 'events', component: EventsPage },
+      { path: '/events/:id', name: 'event', component: { render: () => h('div', 'detail') } },
+    ],
   });
   await router.push(path);
   await router.isReady();
@@ -83,6 +86,15 @@ describe('EventsPage', () => {
 
     expect(router.currentRoute.value.query).toEqual({ user: UUID, email: 'jan@example.com' });
     expect(vi.mocked(listEvents).mock.lastCall?.[0]).toMatchObject({ userId: UUID });
+  });
+
+  it('opens an event with the list filters carried in the URL', async () => {
+    const { wrapper, router } = await mountAt('/events?action=blocked_prompt&page=2');
+
+    wrapper.findComponent(EventsTable).vm.$emit('open', UUID);
+    await flushPromises();
+
+    expect(router.currentRoute.value.fullPath).toBe(`/events/${UUID}?action=blocked_prompt&page=2`);
   });
 
   it('shows a retryable error', async () => {

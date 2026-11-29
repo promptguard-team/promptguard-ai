@@ -17,6 +17,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   paginate: [page: number, pageSize: PageSize];
   filterUser: [userId: string, email: string];
+  open: [eventId: string];
 }>();
 const { t } = useI18n();
 
@@ -60,6 +61,7 @@ const columns = computed<QTableColumn<AuditEventSummary>[]>(() => [
     format: orEmpty,
   },
   { name: 'flagged', label: t('events.columns.flagged'), field: 'flagged', align: 'center' },
+  { name: 'details', label: '', field: 'id', align: 'right' },
 ]);
 
 // Server-side pagination: QTable only reports the requested page; the URL holds the state.
@@ -132,6 +134,21 @@ function paginationLabel(first: number, last: number, total: number): string {
           <q-icon name="flag" color="warning" size="sm" />
         </span>
         <span v-else>{{ EMPTY_VALUE }}</span>
+      </q-td>
+    </template>
+    <template #body-cell-details="cell">
+      <q-td :props="cell">
+        <q-btn
+          flat
+          dense
+          round
+          icon="chevron_right"
+          data-test="details"
+          :aria-label="t('events.details')"
+          @click="emit('open', cell.row.id)"
+        >
+          <q-tooltip>{{ t('events.details') }}</q-tooltip>
+        </q-btn>
       </q-td>
     </template>
   </q-table>

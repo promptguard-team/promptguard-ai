@@ -30,6 +30,24 @@ describe('app router with the real guard', () => {
     expect(router.currentRoute.value.path).toBe('/login');
   });
 
+  it('sends a guest from an event detail to /login', async () => {
+    const { router } = setup();
+    await router.push('/events/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e');
+    expect(router.currentRoute.value.path).toBe('/login');
+  });
+
+  it('opens an event detail for a ciso', async () => {
+    localStorage.setItem(TOKEN_KEY, 'tok');
+    vi.mocked(me).mockResolvedValue({ ...chatter, role: 'ciso' });
+    const { router } = setup();
+
+    await router.push('/events/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e');
+
+    expect(router.currentRoute.value.name).toBe('event');
+    expect(router.currentRoute.value.params.id).toBe('3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e');
+    expect(router.currentRoute.value.meta.titleKey).toBe('events.detail.title');
+  });
+
   it('sends a guest from an unknown path to /login', async () => {
     const { router } = setup();
     await router.push('/nope');

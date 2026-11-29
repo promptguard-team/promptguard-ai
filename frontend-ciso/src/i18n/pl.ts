@@ -93,5 +93,14 @@ export const pl = {
     pagination: '{first}–{last} z {total}',
     flagged: 'Oflagowane',
     filterByUser: 'Filtruj po użytkowniku {email}',
+    details: 'Szczegóły zdarzenia',
+    detail: {
+      title: 'Zdarzenie',
+      back: 'Wróć do listy',
+      prompt: 'Prompt',
+      response: 'Odpowiedź modelu',
+      noResponse: 'Brak odpowiedzi modelu.',
+      notFound: 'Nie znaleziono zdarzenia.',
+    },
   },
 };

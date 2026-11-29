@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getStats, getTimeseries, isAuditAction, isMlStatus, listEvents } from './audit';
+import { getEvent, getStats, getTimeseries, isAuditAction, isMlStatus, listEvents } from './audit';
 import { configureClient } from './client';
 
 const range = {
@@ -72,6 +72,21 @@ describe('api/audit', () => {
     await listEvents({ range, actions: [], limit: 5, offset: 0 });
 
     expect(calledUrl().searchParams.has('action')).toBe(false);
+  });
+
+  it('requests one event by its id', async () => {
+    const signal = new AbortController().signal;
+    await getEvent('3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e', signal);
+
+    const url = calledUrl();
+    expect(url.pathname).toBe('/api/audit/events/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e');
+    expect(fetchMock.mock.calls[0]![1]?.signal).toBe(signal);
+  });
+
+  it('escapes the event id into a single path segment', async () => {
+    await getEvent('../stats');
+
+    expect(calledUrl().pathname).toBe('/api/audit/events/..%2Fstats');
   });
 
   it('narrows unknown values to actions and ML statuses', () => {

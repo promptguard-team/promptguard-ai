@@ -4,6 +4,7 @@ import LoginPage from '@/features/auth/LoginPage.vue';
 import AdminLayout from '@/features/layout/AdminLayout.vue';
 import DashboardPage from '@/features/dashboard/DashboardPage.vue';
 import EventsPage from '@/features/events/EventsPage.vue';
+import EventDetailPage from '@/features/events/EventDetailPage.vue';
 import { authGuard } from './guard';
 
 export const routes: RouteRecordRaw[] = [
@@ -21,6 +22,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'nav.dashboard' },
       },
       { path: 'events', name: 'events', component: EventsPage, meta: { titleKey: 'nav.events' } },
+      {
+        path: 'events/:id',
+        name: 'event',
+        component: EventDetailPage,
+        meta: { titleKey: 'events.detail.title' },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },

@@ -129,6 +129,14 @@ describe('RecentBlocks', () => {
     expect(row.text()).toContain('—');
   });
 
+  it('opens a blocked event when it is clicked', async () => {
+    const wrapper = mount(RecentBlocks, { props: { items: [event] }, global });
+
+    await wrapper.get('[data-test="recent-block"]').trigger('click');
+
+    expect(wrapper.emitted('open')).toEqual([['e1']]);
+  });
+
   it('shows an empty state', () => {
     const wrapper = mount(RecentBlocks, { props: { items: [] }, global });
     expect(wrapper.get('[data-test="recent-empty"]').text()).toBe(
