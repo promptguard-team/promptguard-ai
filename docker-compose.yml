@@ -26,6 +26,9 @@ services:
       dockerfile: Dockerfile
       target: dev
     container_name: promptguard_chat
+    environment:
+      HMR_CLIENT_PORT: '8080'
+      VITE_WATCH_POLLING: ${VITE_WATCH_POLLING:-false}
     volumes:
       - ./frontend-chat:/app
       - /app/node_modules
@@ -46,6 +49,9 @@ services:
       dockerfile: Dockerfile
       target: dev
     container_name: promptguard_ciso
+    environment:
+      HMR_CLIENT_PORT: '8080'
+      VITE_WATCH_POLLING: ${VITE_WATCH_POLLING:-false}
     volumes:
       - ./frontend-ciso:/app
       - /app/node_modules
@@ -66,6 +72,9 @@ services:
       dockerfile: Dockerfile
       target: dev
     container_name: promptguard_api
+    command: >
+      sh -c "alembic upgrade head &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     volumes:
       - ./api-gateway:/app
     env_file:
@@ -101,9 +110,26 @@ services:
       target: builder
     container_name: promptguard_ml
     working_dir: /app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 7000 --reload
+    # Idempotent: downloads the pinned weights on first start, then only verifies them.
+    command: sh -c "python -m scripts.fetch_model && exec uvicorn app.main:app --host 0.0.0.0 --port 7000 --reload"
     volumes:
       - ./ml-classifier:/app
+      - ml_weights:/app/models/xlm-roberta-pi
+    environment:
+      # Matches the 2-CPU limit below; torch otherwise uses the host core count
+      # and oversubscribes the container.
+      CLASSIFIER_TORCH_THREADS: '2'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:7000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # The first start downloads ~1.1 GB before the server listens.
+      start_period: 600s
     networks:
       - backend_net
     security_opt:
@@ -112,7 +138,7 @@ services:
       resources:
         limits:
           cpus: '2.0'
-          memory: 2048M
+          memory: 3072M
     restart: always
 
   db:
@@ -187,6 +213,9 @@ services:
       - '3000:3000'
     volumes:
       - metrics_data:/var/lib/grafana
+      # The Prometheus datasource and the PromptGuard dashboard, provisioned.
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
     networks:
       - telemetry_net
     security_opt:
@@ -201,6 +230,7 @@ volumes:
   db_data:
   monitoring_data:
   metrics_data:
+  ml_weights:
 
 networks:
   frontend_net:

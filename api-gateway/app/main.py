@@ -5,22 +5,29 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.classifier import ClassifierClient
 from app.config import get_settings
-from app.db import build_engine, build_sessionmaker
+from app.db import build_engine, build_sessionmaker, verify_schema_is_current
 from app.llm import LLMClient
-from app.models import Base
-from app.routers import auth, chat, health
+from app.metrics import setup_metrics
+from app.routers import audit, auth, chat, health
 
-_SENSITIVE_FIELDS = frozenset({"password"})
+_SENSITIVE_FIELDS = frozenset({"password", "prompt"})
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Build the engine and create tables on startup, dispose on shutdown."""
+    """Build the engine on startup, dispose on shutdown. Alembic owns the
+    schema; migrations are run before the app starts, not here — and this
+    refuses to start if they have not been.
+    """
     settings = get_settings()
     engine = build_engine(settings.database_url)
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    try:
+        await verify_schema_is_current(engine)
+    except BaseException:
+        await engine.dispose()
+        raise
     app.state.engine = engine
     app.state.sessionmaker = build_sessionmaker(engine)
     app.state.llm_client = LLMClient(
@@ -29,13 +36,20 @@ async def lifespan(app: FastAPI):
         model=settings.llm_model,
         timeout_seconds=settings.llm_timeout_seconds,
     )
+    app.state.classifier_client = ClassifierClient(
+        base_url=settings.classifier_url,
+        timeout_seconds=settings.classifier_timeout_seconds,
+    )
     try:
         yield
     finally:
         try:
             await app.state.llm_client.aclose()
         finally:
-            await engine.dispose()
+            try:
+                await app.state.classifier_client.aclose()
+            finally:
+                await engine.dispose()
 
 
 async def validation_error_handler(
@@ -64,6 +78,8 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(chat.router)
+    app.include_router(audit.router)
+    setup_metrics(app)
     return app
 
 

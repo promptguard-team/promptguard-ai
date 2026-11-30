@@ -1,0 +1,75 @@
+body
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
+  -webkit-font-smoothing: antialiased
+  caret-color: #3b82f6
+
+// Browser surfaces, themed from the palette rather than left at the defaults.
+::selection
+  background: rgba(59, 130, 246, 0.35)
+
+*
+  scrollbar-width: thin
+  scrollbar-color: rgba(127, 127, 127, 0.45) transparent
+
+.q-btn:focus-visible,
+.q-item:focus-visible
+  outline: 2px solid #3b82f6
+  outline-offset: 2px
+
+// Secondary text that keeps >= 4.5:1 on the surfaces of either theme.
+.text-muted
+  color: #9ca3af
+body.body--light .text-muted
+  color: #4b5563
+
+.brand-mark
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 28px
+  height: 28px
+  border-radius: 8px
+  background: rgba(59, 130, 246, 0.16)
+  color: #60a5fa
+body.body--light .brand-mark
+  color: #2563eb
+
+.brand-mark--lg
+  width: 44px
+  height: 44px
+  border-radius: 12px
+
+// Rendered LLM markdown.
+.markdown
+  line-height: 1.6
+  min-width: 0
+  overflow-wrap: anywhere
+  p
+    margin: 0 0 0.75em
+  pre
+    padding: 12px
+    border-radius: 8px
+    overflow-x: auto
+    background: rgba(127, 127, 127, 0.15)
+  code
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
+    font-size: 0.9em
+  :not(pre) > code
+    padding: 1px 4px
+    border-radius: 4px
+    background: rgba(127, 127, 127, 0.15)
+  table
+    display: block
+    max-width: 100%
+    overflow-x: auto
+    border-collapse: collapse
+  th, td
+    border: 1px solid rgba(127, 127, 127, 0.35)
+    padding: 4px 8px
+
+// Light-theme note colours (>= 4.5:1 on white); dark defaults are in MessageBubble.vue.
+body.body--light
+  .message__note--warning
+    color: #b45309
+  .message__note--negative
+    color: #b91c1c

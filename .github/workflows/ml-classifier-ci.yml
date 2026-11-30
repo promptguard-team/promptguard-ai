@@ -35,31 +35,47 @@ jobs:
       - name: Setup Python environment
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.14'
           cache: 'pip'
-          cache-dependency-path: './ml-classifier/requirements.txt'
+          cache-dependency-path: |
+            ./ml-classifier/requirements.txt
+            ./ml-classifier/requirements-dev.txt
 
       - name: Step 1 - Installing Dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Step 2 - Code Quality (Linters and Formatters)
         run: |
-          pip install ruff
-          ruff check app/ tests/
-          ruff format --check app/ tests/
+          ruff check app/ tests/ scripts/
+          ruff format --check app/ tests/ scripts/
 
       - name: Step 3 - Unit Tests
         run: pytest
 
       - name: Step 4 - DevSecOps Security (SAST)
         run: |
-          pip install bandit
-          bandit -r app/
+          # bandit exits 0 even when it skips a file it cannot parse, so a
+          # zero-finding report means nothing unless the skip list is empty.
+          # An earlier version of this pipeline passed while scanning nothing.
+          bandit -r app/ -f json -o bandit-report.json || true
+          if [ "$(jq '.errors | length' bandit-report.json)" -gt 0 ]; then
+            echo "❌ bandit could not scan some files:"
+            jq -r '.errors[] | "  \(.filename): \(.reason)"' bandit-report.json
+            exit 1
+          fi
+          if [ "$(jq '.results | length' bandit-report.json)" -gt 0 ]; then
+            echo "❌ bandit found issues:"
+            jq -r '.results[] | "  \(.filename):\(.line_number) [\(.test_id)] \(.issue_text)"' bandit-report.json
+            exit 1
+          fi
+          echo "✅ bandit: no issues, and no files skipped."
 
       - name: Step 5 - Secret Detection
         run: |
           pip install detect-secrets
-          detect-secrets scan > secrets-report.json
+          # The pinned model and data card hashes are public provenance, not
+          # secrets (detect-secrets flags them as high-entropy hex).
+          detect-secrets scan --exclude-files '(models|data)/.*\.card\.json$' > secrets-report.json
           if [ "$(jq '.results | length' secrets-report.json)" -gt 0 ]; then
             echo "❌ CRITICAL: Potential secrets have been detected in the Python code!"
             cat secrets-report.json
