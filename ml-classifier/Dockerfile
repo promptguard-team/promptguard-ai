@@ -1,6 +1,11 @@
 # Base
 FROM python:3.14-slim@sha256:caaf356f40667c496d405780745b9ac25771c189a51dfcc42430d531ea09f8a2 AS base
 
+# The digest pins the Python release; Debian security fixes land on top of it.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN pip install --no-cache-dir --upgrade pip setuptools "wheel>=0.46.2" "jaraco.context>=6.1.0"
 
 RUN groupadd -r appuser && useradd -r -g appuser appuser
@@ -49,6 +54,11 @@ COPY --from=builder --chown=appuser:appuser /opt/venv /opt/venv
 COPY --chown=appuser:appuser app ./app
 COPY --chown=appuser:appuser models/xlm-roberta-pi.card.json ./models/
 COPY --from=weights --chown=appuser:appuser /app/models/xlm-roberta-pi ./models/xlm-roberta-pi
+
+# Nothing installs packages at runtime; dropping pip also drops the vendored
+# code it carries (its SBOM still lists a setuptools that Trivy flags).
+RUN /opt/venv/bin/python -m pip uninstall -y pip \
+    && /usr/local/bin/python -m pip uninstall -y pip
 
 USER appuser
 

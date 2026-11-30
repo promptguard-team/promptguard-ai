@@ -25,6 +25,11 @@ RUN npm run build
 # Production
 FROM nginxinc/nginx-unprivileged:alpine AS prod
 
+# Pull Alpine security fixes the upstream image has not been rebuilt with yet.
+USER root
+RUN apk upgrade --no-cache
+USER 101
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 

@@ -78,7 +78,7 @@ def create_app() -> FastAPI:
         """Score one text. Returns a measurement, never a verdict."""
         if len(body.text) > settings.classifier_max_text_chars:
             raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY, detail="text too long"
+                status.HTTP_422_UNPROCESSABLE_CONTENT, detail="text too long"
             )
         prediction = None
         # The deadline cancels the wait for a limiter slot promptly. A thread
