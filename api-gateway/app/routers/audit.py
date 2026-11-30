@@ -70,7 +70,7 @@ def required_time_window(
 def _build_window(from_: datetime | None, to: datetime | None) -> TimeWindow:
     if from_ is not None and to is not None and from_ >= to:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="'from' must be earlier than 'to'",
         )
     # Converted before querying because SQLite stores the wall-clock digits and
@@ -212,7 +212,7 @@ async def get_timeseries(
     assert window.start is not None and window.end is not None  # nosec B101
     if window.end - window.start > MAX_WINDOW[bucket]:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=(
                 f"'{bucket.value}' buckets cover at most {MAX_WINDOW[bucket].days} days"
             ),
