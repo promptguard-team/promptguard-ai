@@ -124,8 +124,8 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   display: flex
   align-items: center
   gap: 10px
-  padding: 18px 18px 14px
-  font-size: 17px
+  padding: 20px 20px 16px
+  font-size: 18px
   font-weight: 600
   letter-spacing: -0.01em
 
@@ -133,7 +133,7 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   display: flex
   align-items: center
   gap: 8px
-  min-height: 60px
+  min-height: 64px
   margin: 8px
   padding: 8px 6px 8px 10px
   border-radius: 12px
@@ -144,8 +144,8 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   flex-shrink: 0
   align-items: center
   justify-content: center
-  width: 36px
-  height: 36px
+  width: 38px
+  height: 38px
   border-radius: 50%
   background: rgba(59, 130, 246, 0.22)
   color: #93c5fd
@@ -155,27 +155,27 @@ body.body--light .drawer__avatar
   color: #1d4ed8
 
 .drawer__email
-  font-size: 14px
+  font-size: 15px
   font-weight: 500
 .drawer__new
-  min-height: 42px
+  min-height: 44px
   padding: 0 12px
   border-radius: 10px
-  font-size: 14px
+  font-size: 15px
   font-weight: 500
 
 .drawer__header
-  font-size: 13px
+  font-size: 13.5px
   font-weight: 600
   padding: 12px 20px 8px
   min-height: 0
 
 .drawer__item
-  min-height: 40px
+  min-height: 42px
   padding: 4px 6px 4px 12px
   border-radius: 10px
   margin: 1px 8px
-  font-size: 14px
+  font-size: 15px
 
 .drawer__item--active
   background: rgba(59, 130, 246, 0.18)

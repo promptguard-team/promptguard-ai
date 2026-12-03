@@ -26,11 +26,22 @@ body.body--light .text-muted
 .brand-mark
   display: inline-flex
   flex-shrink: 0
-  width: 30px
-  height: 30px
+  width: 32px
+  height: 32px
   img
     width: 100%
     height: 100%
+
+// Dark theme: the sidebar takes the navy of the logo's shield instead of the page grey.
+body.body--dark .chat-drawer
+  background: linear-gradient(180deg, #10223f 0%, #0a1427 100%)
+  border-right-color: rgba(56, 189, 248, 0.14)
+  .text-muted
+    color: #94a3b8
+  .drawer__item--active
+    background: rgba(56, 189, 248, 0.16)
+  .drawer__account
+    background: rgba(255, 255, 255, 0.06)
 
 // Rendered LLM markdown.
 .markdown

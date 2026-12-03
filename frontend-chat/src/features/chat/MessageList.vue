@@ -45,6 +45,6 @@ watch(
   padding: 24px 16px
 
 .message-list__column
-  max-width: 820px
+  max-width: 880px
   margin: 0 auto
 </style>
