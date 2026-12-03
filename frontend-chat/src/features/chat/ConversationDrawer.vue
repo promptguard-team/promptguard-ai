@@ -36,7 +36,7 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
         flat
         no-caps
         align="left"
-        class="full-width"
+        class="full-width drawer__new"
         icon="add"
         :label="t('drawer.newChat')"
         @click="emit('create')"
@@ -49,7 +49,7 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
       :content-style="{ width: '100%' }"
       :content-active-style="{ width: '100%' }"
     >
-      <q-list dense padding>
+      <q-list padding>
         <q-item-label header class="text-muted drawer__header">{{
           t('drawer.conversations')
         }}</q-item-label>
@@ -124,8 +124,8 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   display: flex
   align-items: center
   gap: 10px
-  padding: 16px 16px 12px
-  font-size: 16px
+  padding: 18px 18px 14px
+  font-size: 17px
   font-weight: 600
   letter-spacing: -0.01em
 
@@ -155,16 +155,27 @@ body.body--light .drawer__avatar
   color: #1d4ed8
 
 .drawer__email
-  font-size: 13px
+  font-size: 14px
   font-weight: 500
+.drawer__new
+  min-height: 42px
+  padding: 0 12px
+  border-radius: 10px
+  font-size: 14px
+  font-weight: 500
+
 .drawer__header
-  font-size: 12px
+  font-size: 13px
   font-weight: 600
-  padding-bottom: 8px
+  padding: 12px 20px 8px
+  min-height: 0
 
 .drawer__item
-  border-radius: 8px
-  margin: 0 8px
+  min-height: 40px
+  padding: 4px 6px 4px 12px
+  border-radius: 10px
+  margin: 1px 8px
+  font-size: 14px
 
 .drawer__item--active
   background: rgba(59, 130, 246, 0.18)

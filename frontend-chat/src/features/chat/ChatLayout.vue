@@ -106,7 +106,7 @@ async function onLogout(): Promise<void> {
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="drawerOpen" show-if-above bordered :width="260" :breakpoint="1023">
+    <q-drawer v-model="drawerOpen" show-if-above bordered :width="288" :breakpoint="1023">
       <ConversationDrawer
         :conversations="conversations.sorted"
         :active-id="activeId"
@@ -150,13 +150,15 @@ async function onLogout(): Promise<void> {
   font-weight: 600
   letter-spacing: -0.01em
 
+// Reading size for the conversation, as in other chat products; Quasar's base is 14px.
 .chat-page
+  font-size: 16px
   display: flex
   flex-direction: column
   overflow: hidden
 
 .chat-page__input
-  max-width: 760px
+  max-width: 820px
   width: 100%
   margin: 0 auto
   padding: 0 16px 16px

@@ -112,8 +112,8 @@ function onKeydown(event: KeyboardEvent): void {
   display: flex
   flex-direction: column
   gap: 4px
-  padding: 10px 12px
-  border-radius: 16px
+  padding: 12px 14px
+  border-radius: 20px
   border: 1px solid rgba(127, 127, 127, 0.35)
   background: var(--q-dark)
   transition: border-color 150ms ease-out, box-shadow 150ms ease-out
