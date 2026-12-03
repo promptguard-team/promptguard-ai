@@ -137,7 +137,10 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   margin: 8px
   padding: 8px 6px 8px 10px
   border-radius: 12px
-  background: rgba(127, 127, 127, 0.12)
+  transition: background-color 150ms ease-out
+  &:hover,
+  &:focus-within
+    background: rgba(127, 127, 127, 0.12)
 
 .drawer__avatar
   display: inline-flex
