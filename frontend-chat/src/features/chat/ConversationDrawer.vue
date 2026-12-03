@@ -139,7 +139,7 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   border-radius: 12px
   transition: background-color 150ms ease-out
   &:hover,
-  &:focus-within
+  &:has(:focus-visible)
     background: rgba(127, 127, 127, 0.12)
 
 .drawer__avatar
