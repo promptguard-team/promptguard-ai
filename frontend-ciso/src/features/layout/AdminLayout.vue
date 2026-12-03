@@ -22,6 +22,8 @@ const navItems = [
 ];
 
 const title = computed(() => t(route.meta.titleKey ?? 'app.name'));
+const email = computed(() => auth.user?.email ?? '');
+const initial = computed(() => email.value.charAt(0).toUpperCase());
 
 async function logout(): Promise<void> {
   auth.clearSession();
@@ -44,26 +46,6 @@ async function logout(): Promise<void> {
           @click="drawerOpen = !drawerOpen"
         />
         <q-toolbar-title class="page-title" data-test="title">{{ title }}</q-toolbar-title>
-        <q-btn
-          flat
-          round
-          dense
-          icon="contrast"
-          :aria-label="t('layout.toggleTheme')"
-          @click="toggleTheme"
-        />
-        <span class="q-mx-sm text-body2 text-muted gt-xs" data-test="user-email">{{
-          auth.user?.email
-        }}</span>
-        <q-btn
-          flat
-          dense
-          no-caps
-          icon="logout"
-          data-test="logout"
-          :label="t('layout.logout')"
-          @click="logout"
-        />
       </q-toolbar>
     </q-header>
 
@@ -72,30 +54,62 @@ async function logout(): Promise<void> {
       show-if-above
       dark
       :breakpoint="1023"
-      :width="240"
+      :width="304"
       class="admin-drawer"
     >
-      <div class="admin-brand">
-        <span class="brand-mark" aria-hidden="true"><img :src="logoUrl" alt="" /></span>
-        <span>PromptGuard <span class="text-blue-4">CISO</span></span>
-      </div>
-      <nav :aria-label="t('layout.navigation')">
-        <q-list>
-          <q-item
-            v-for="item in navItems"
-            :key="item.to"
-            :to="item.to"
-            :exact="item.exact"
-            clickable
-            active-class="admin-drawer__item--active"
+      <div class="column no-wrap full-height">
+        <div class="admin-brand">
+          <span class="brand-mark" aria-hidden="true"><img :src="logoUrl" alt="" /></span>
+          <span>PromptGuard <span class="text-blue-4">CISO</span></span>
+        </div>
+        <nav class="col" :aria-label="t('layout.navigation')">
+          <q-list>
+            <q-item
+              v-for="item in navItems"
+              :key="item.to"
+              :to="item.to"
+              :exact="item.exact"
+              clickable
+              active-class="admin-drawer__item--active"
+            >
+              <q-item-section avatar>
+                <q-icon :name="item.icon" />
+              </q-item-section>
+              <q-item-section>{{ t(item.labelKey) }}</q-item-section>
+            </q-item>
+          </q-list>
+        </nav>
+
+        <div class="admin-account" data-test="drawer-account">
+          <span class="admin-account__avatar" aria-hidden="true" data-test="account-initial">{{
+            initial
+          }}</span>
+          <div class="col ellipsis admin-account__email" :title="email" data-test="user-email">
+            {{ email }}
+          </div>
+          <q-btn
+            flat
+            round
+            dense
+            :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
+            :aria-label="t('layout.toggleTheme')"
+            @click="toggleTheme"
           >
-            <q-item-section avatar>
-              <q-icon :name="item.icon" />
-            </q-item-section>
-            <q-item-section>{{ t(item.labelKey) }}</q-item-section>
-          </q-item>
-        </q-list>
-      </nav>
+            <q-tooltip>{{ t('layout.toggleTheme') }}</q-tooltip>
+          </q-btn>
+          <q-btn
+            flat
+            round
+            dense
+            icon="logout"
+            data-test="logout"
+            :aria-label="t('layout.logout')"
+            @click="logout"
+          >
+            <q-tooltip>{{ t('layout.logout') }}</q-tooltip>
+          </q-btn>
+        </div>
+      </div>
     </q-drawer>
 
     <q-page-container>
