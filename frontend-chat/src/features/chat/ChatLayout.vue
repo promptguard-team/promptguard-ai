@@ -111,7 +111,7 @@ async function onLogout(): Promise<void> {
       show-if-above
       bordered
       class="chat-drawer"
-      :width="304"
+      :width="320"
       :breakpoint="1023"
     >
       <ConversationDrawer
@@ -159,7 +159,7 @@ async function onLogout(): Promise<void> {
 
 // Reading size for the conversation, as in other chat products; Quasar's base is 14px.
 .chat-page
-  font-size: 17px
+  font-size: 18px
   display: flex
   flex-direction: column
   overflow: hidden

@@ -40,7 +40,7 @@ const { t } = useI18n();
 .empty-state__note
   max-width: 36ch
   margin: 0 0 36px
-  font-size: 16px
+  font-size: 17px
   line-height: 1.5
   text-align: center
   text-wrap: balance

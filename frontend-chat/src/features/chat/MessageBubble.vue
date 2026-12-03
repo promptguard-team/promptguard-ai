@@ -103,7 +103,7 @@ const errorCopy = computed(() =>
   display: inline-flex
   align-items: center
   gap: 6px
-  font-size: 15px
+  font-size: 16px
 
 // Dark-theme colours (default); light overrides live in styles/app.sass because
 // scoped :global() drops the descendant selector. Both reach WCAG AA (>= 4.5:1).

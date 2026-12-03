@@ -125,7 +125,7 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   align-items: center
   gap: 10px
   padding: 20px 20px 16px
-  font-size: 18px
+  font-size: 19px
   font-weight: 600
   letter-spacing: -0.01em
 
@@ -149,23 +149,23 @@ const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
   border-radius: 50%
   background: rgba(59, 130, 246, 0.22)
   color: #93c5fd
-  font-size: 15px
+  font-size: 16px
   font-weight: 600
 body.body--light .drawer__avatar
   color: #1d4ed8
 
 .drawer__email
-  font-size: 15px
+  font-size: 16px
   font-weight: 500
 .drawer__new
   min-height: 44px
   padding: 0 12px
   border-radius: 10px
-  font-size: 15px
+  font-size: 16px
   font-weight: 500
 
 .drawer__header
-  font-size: 13.5px
+  font-size: 14px
   font-weight: 600
   padding: 12px 20px 8px
   min-height: 0
@@ -175,7 +175,7 @@ body.body--light .drawer__avatar
   padding: 4px 6px 4px 12px
   border-radius: 10px
   margin: 1px 8px
-  font-size: 15px
+  font-size: 16px
 
 .drawer__item--active
   background: rgba(59, 130, 246, 0.18)
