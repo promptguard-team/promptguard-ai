@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import logoUrl from '@/assets/logo.svg';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { CONVERSATION_ROUTE } from '@/router/guard';
@@ -98,8 +99,8 @@ async function onLogout(): Promise<void> {
           :aria-label="t('drawer.toggleDrawer')"
           @click="drawerOpen = !drawerOpen"
         />
-        <q-toolbar-title class="chat-brand">
-          <span class="brand-mark" aria-hidden="true"><q-icon name="shield" size="16px" /></span>
+        <q-toolbar-title v-if="!drawerOpen" class="chat-brand">
+          <span class="brand-mark" aria-hidden="true"><img :src="logoUrl" alt="" /></span>
           <span>{{ t('app.name') }}</span>
         </q-toolbar-title>
       </q-toolbar>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import logoUrl from '@/assets/logo.svg';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useAuthStore } from '@/stores/auth';
@@ -75,7 +76,7 @@ async function logout(): Promise<void> {
       class="admin-drawer"
     >
       <div class="admin-brand">
-        <span class="brand-mark" aria-hidden="true"><q-icon name="shield" size="18px" /></span>
+        <span class="brand-mark" aria-hidden="true"><img :src="logoUrl" alt="" /></span>
         <span>PromptGuard <span class="text-blue-4">CISO</span></span>
       </div>
       <nav :aria-label="t('layout.navigation')">
