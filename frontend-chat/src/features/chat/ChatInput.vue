@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { PROMPT_MAX } from '@/stores/conversations';
 
@@ -49,15 +49,6 @@ function focusField(): void {
 
 onMounted(focusField);
 
-watch(
-  () => props.disabled,
-  (now, before) => {
-    if (before && !now) {
-      void nextTick(focusField);
-    }
-  },
-);
-
 function onKeydown(event: KeyboardEvent): void {
   if (event.isComposing || event.keyCode === 229) {
     return;
@@ -79,7 +70,7 @@ function onKeydown(event: KeyboardEvent): void {
       :style="fieldStyle"
       :placeholder="t('chat.placeholder')"
       :aria-label="t('chat.placeholder')"
-      :disabled="disabled"
+      :aria-busy="disabled"
       @input="resize"
       @keydown="onKeydown"
     />
