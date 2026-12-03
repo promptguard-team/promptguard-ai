@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import logoFullUrl from '@/assets/logo-full.png';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { ApiError } from '@/api/client';
@@ -64,9 +65,7 @@ async function submit(): Promise<void> {
       <q-page class="flex flex-center">
         <q-card flat bordered class="login-card">
           <q-card-section class="login-card__head">
-            <span class="brand-mark brand-mark--lg" aria-hidden="true">
-              <q-icon name="shield" size="24px" />
-            </span>
+            <img :src="logoFullUrl" alt="" class="login-card__logo" />
             <h1 class="login-card__title">{{ t('app.name') }}</h1>
             <div class="text-body2 text-muted">{{ t('login.title') }}</div>
           </q-card-section>
@@ -134,11 +133,17 @@ async function submit(): Promise<void> {
 .login-card__head
   display: flex
   flex-direction: column
-  align-items: flex-start
+  align-items: center
   gap: 4px
+  text-align: center
+
+.login-card__logo
+  width: 168px
+  height: auto
+  margin-bottom: 4px
 
 .login-card__title
-  margin: 12px 0 0
+  margin: 8px 0 0
   font-size: 22px
   font-weight: 600
   line-height: 1.3

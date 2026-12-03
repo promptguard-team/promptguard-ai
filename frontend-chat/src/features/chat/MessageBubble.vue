@@ -76,7 +76,7 @@ const errorCopy = computed(() =>
   display: flex
   flex-direction: column
   gap: 6px
-  margin: 12px 0
+  margin: 18px 0
   max-width: 100%
 
 .message--user
@@ -84,8 +84,9 @@ const errorCopy = computed(() =>
 
 .message__bubble
   max-width: 80%
-  padding: 10px 14px
-  border-radius: 16px
+  padding: 10px 16px
+  border-radius: 18px
+  line-height: 1.55
   background: rgba(127, 127, 127, 0.18)
 
 // Never delivered: the text stays readable, the frame says it went no further.
@@ -102,7 +103,7 @@ const errorCopy = computed(() =>
   display: inline-flex
   align-items: center
   gap: 6px
-  font-size: 13px
+  font-size: 16px
 
 // Dark-theme colours (default); light overrides live in styles/app.sass because
 // scoped :global() drops the descendant selector. Both reach WCAG AA (>= 4.5:1).

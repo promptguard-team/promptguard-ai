@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import logoUrl from '@/assets/logo.svg';
 import type { Conversation } from '@/stores/types';
 
-defineProps<{
+const props = defineProps<{
   conversations: Conversation[];
   activeId: string | null;
   userEmail: string;
@@ -18,16 +20,23 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const initial = computed(() => props.userEmail.charAt(0).toUpperCase());
 </script>
 
 <template>
   <div class="drawer column no-wrap full-height">
-    <div class="q-pa-sm">
+    <div class="drawer__brand" data-test="drawer-brand">
+      <span class="brand-mark" aria-hidden="true"><img :src="logoUrl" alt="" /></span>
+      <span>{{ t('app.name') }}</span>
+    </div>
+
+    <div class="q-px-sm q-pb-sm">
       <q-btn
         flat
         no-caps
         align="left"
-        class="full-width"
+        class="full-width drawer__new"
         icon="add"
         :label="t('drawer.newChat')"
         @click="emit('create')"
@@ -40,7 +49,7 @@ const { t } = useI18n();
       :content-style="{ width: '100%' }"
       :content-active-style="{ width: '100%' }"
     >
-      <q-list dense padding>
+      <q-list padding>
         <q-item-label header class="text-muted drawer__header">{{
           t('drawer.conversations')
         }}</q-item-label>
@@ -85,15 +94,15 @@ const { t } = useI18n();
       </q-list>
     </q-scroll-area>
 
-    <q-separator />
-    <div class="row no-wrap items-center q-pa-sm q-gutter-xs">
-      <q-icon name="account_circle" size="22px" class="text-muted" />
-      <div class="col ellipsis text-caption" :title="userEmail">{{ userEmail }}</div>
+    <div class="drawer__account" data-test="drawer-account">
+      <span class="drawer__avatar" aria-hidden="true" data-test="account-initial">{{
+        initial
+      }}</span>
+      <div class="col ellipsis drawer__email" :title="userEmail">{{ userEmail }}</div>
       <q-btn
         flat
         dense
         round
-        size="sm"
         :icon="dark ? 'light_mode' : 'dark_mode'"
         :aria-label="t('drawer.toggleTheme')"
         @click="emit('toggleTheme')"
@@ -102,7 +111,6 @@ const { t } = useI18n();
         flat
         dense
         round
-        size="sm"
         icon="logout"
         :aria-label="t('drawer.logout')"
         @click="emit('logout')"
@@ -112,14 +120,65 @@ const { t } = useI18n();
 </template>
 
 <style scoped lang="sass">
-.drawer__header
-  font-size: 12px
+.drawer__brand
+  display: flex
+  align-items: center
+  gap: 10px
+  padding: 20px 20px 16px
+  font-size: 19px
   font-weight: 600
-  padding-bottom: 8px
+  letter-spacing: -0.01em
+
+.drawer__account
+  display: flex
+  align-items: center
+  gap: 8px
+  min-height: 64px
+  margin: 8px
+  padding: 8px 6px 8px 10px
+  border-radius: 12px
+  transition: background-color 150ms ease-out
+  &:hover,
+  &:has(:focus-visible)
+    background: rgba(127, 127, 127, 0.12)
+
+.drawer__avatar
+  display: inline-flex
+  flex-shrink: 0
+  align-items: center
+  justify-content: center
+  width: 38px
+  height: 38px
+  border-radius: 50%
+  background: rgba(59, 130, 246, 0.22)
+  color: #93c5fd
+  font-size: 16px
+  font-weight: 600
+body.body--light .drawer__avatar
+  color: #1d4ed8
+
+.drawer__email
+  font-size: 16px
+  font-weight: 500
+.drawer__new
+  min-height: 44px
+  padding: 0 12px
+  border-radius: 10px
+  font-size: 16px
+  font-weight: 500
+
+.drawer__header
+  font-size: 14px
+  font-weight: 600
+  padding: 12px 20px 8px
+  min-height: 0
 
 .drawer__item
-  border-radius: 8px
-  margin: 0 8px
+  min-height: 42px
+  padding: 4px 6px 4px 12px
+  border-radius: 10px
+  margin: 1px 8px
+  font-size: 16px
 
 .drawer__item--active
   background: rgba(59, 130, 246, 0.18)

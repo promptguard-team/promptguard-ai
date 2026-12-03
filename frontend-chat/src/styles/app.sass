@@ -22,26 +22,31 @@ body
 body.body--light .text-muted
   color: #4b5563
 
+// The logo carries its own colours, so the mark is just a sized box for it.
 .brand-mark
   display: inline-flex
-  align-items: center
-  justify-content: center
-  width: 28px
-  height: 28px
-  border-radius: 8px
-  background: rgba(59, 130, 246, 0.16)
-  color: #60a5fa
-body.body--light .brand-mark
-  color: #2563eb
+  flex-shrink: 0
+  width: 32px
+  height: 32px
+  img
+    width: 100%
+    height: 100%
 
-.brand-mark--lg
-  width: 44px
-  height: 44px
-  border-radius: 12px
+// Dark theme: the sidebar takes the navy of the logo's shield instead of the page grey.
+body.body--dark .chat-drawer
+  background: linear-gradient(180deg, #10223f 0%, #0a1427 100%)
+  border-right-color: rgba(56, 189, 248, 0.14)
+  .text-muted
+    color: #94a3b8
+  .drawer__item--active
+    background: rgba(56, 189, 248, 0.16)
+  .drawer__account:hover,
+  .drawer__account:has(:focus-visible)
+    background: rgba(255, 255, 255, 0.07)
 
 // Rendered LLM markdown.
 .markdown
-  line-height: 1.6
+  line-height: 1.65
   min-width: 0
   overflow-wrap: anywhere
   p

@@ -102,12 +102,21 @@ describe('ChatInput', () => {
     expect(document.activeElement).toBe(textarea.element);
   });
 
-  it('regains focus when disabled goes from true to false', async () => {
-    const wrapper = mountInput({ disabled: true }, true);
-    expect(document.activeElement).not.toBe(wrapper.find('textarea').element);
-    await wrapper.setProps({ disabled: false });
+  // A disabled textarea drops focus, and Chrome can leave its caret painted over
+  // the placeholder; so a pending reply blocks sending, not the field.
+  it('stays editable and focused while a reply is pending', async () => {
+    const wrapper = mountInput({}, true);
+    const textarea = wrapper.find('textarea');
+    await wrapper.setProps({ disabled: true });
     await nextTick();
-    expect(document.activeElement).toBe(wrapper.find('textarea').element);
+
+    expect(textarea.attributes('disabled')).toBeUndefined();
+    expect(document.activeElement).toBe(textarea.element);
+
+    await textarea.setValue('next question');
+    await textarea.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('send')).toBeUndefined();
+    expect((textarea.element as HTMLTextAreaElement).value).toBe('next question');
   });
 
   it('labels the textarea and announces the counter politely', async () => {

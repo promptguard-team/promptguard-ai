@@ -42,9 +42,9 @@ watch(
   flex: 1
   min-height: 0
   overflow-y: auto
-  padding: 16px
+  padding: 24px 16px
 
 .message-list__column
-  max-width: 760px
+  max-width: 880px
   margin: 0 auto
 </style>

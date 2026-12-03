@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import logoUrl from '@/assets/logo.svg';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { CONVERSATION_ROUTE } from '@/router/guard';
@@ -98,14 +99,21 @@ async function onLogout(): Promise<void> {
           :aria-label="t('drawer.toggleDrawer')"
           @click="drawerOpen = !drawerOpen"
         />
-        <q-toolbar-title class="chat-brand">
-          <span class="brand-mark" aria-hidden="true"><q-icon name="shield" size="16px" /></span>
+        <q-toolbar-title v-if="!drawerOpen" class="chat-brand">
+          <span class="brand-mark" aria-hidden="true"><img :src="logoUrl" alt="" /></span>
           <span>{{ t('app.name') }}</span>
         </q-toolbar-title>
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="drawerOpen" show-if-above bordered :width="260" :breakpoint="1023">
+    <q-drawer
+      v-model="drawerOpen"
+      show-if-above
+      bordered
+      class="chat-drawer"
+      :width="320"
+      :breakpoint="1023"
+    >
       <ConversationDrawer
         :conversations="conversations.sorted"
         :active-id="activeId"
@@ -149,13 +157,15 @@ async function onLogout(): Promise<void> {
   font-weight: 600
   letter-spacing: -0.01em
 
+// Reading size for the conversation, as in other chat products; Quasar's base is 14px.
 .chat-page
+  font-size: 18px
   display: flex
   flex-direction: column
   overflow: hidden
 
 .chat-page__input
-  max-width: 760px
+  max-width: 880px
   width: 100%
   margin: 0 auto
   padding: 0 16px 16px

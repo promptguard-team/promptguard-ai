@@ -57,6 +57,16 @@ describe('AdminLayout', () => {
     expect(wrapper.get('[data-test="user-email"]').text()).toBe('ciso@example.com');
   });
 
+  it('keeps the account in the sidebar, not in the page header', async () => {
+    const { wrapper } = await mountLayout();
+
+    const account = wrapper.get('.q-drawer [data-test="drawer-account"]');
+    expect(account.get('[data-test="account-initial"]').text()).toBe('C');
+    expect(account.get('[data-test="user-email"]').text()).toBe('ciso@example.com');
+    expect(account.find('[data-test="logout"]').exists()).toBe(true);
+    expect(wrapper.find('.q-header [data-test="user-email"]').exists()).toBe(false);
+  });
+
   it('logs out to /login', async () => {
     const { wrapper, router, auth } = await mountLayout();
 

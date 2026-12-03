@@ -30,7 +30,7 @@ const { t } = useI18n();
   padding: 16px
 
 .empty-state__greeting
-  font-size: 28px
+  font-size: 36px
   font-weight: 500
   line-height: 1.2
   letter-spacing: -0.01em
@@ -39,8 +39,8 @@ const { t } = useI18n();
 
 .empty-state__note
   max-width: 36ch
-  margin: 0 0 28px
-  font-size: 14px
+  margin: 0 0 36px
+  font-size: 17px
   line-height: 1.5
   text-align: center
   text-wrap: balance
@@ -50,5 +50,5 @@ const { t } = useI18n();
 
 .empty-state__input
   width: 100%
-  max-width: 760px
+  max-width: 880px
 </style>
