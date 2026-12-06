@@ -23,7 +23,7 @@ COPY . .
 RUN npm run build
 
 # Production
-FROM nginxinc/nginx-unprivileged:alpine AS prod
+FROM nginx/nginx-unprivileged:stable-alpine AS prod
 
 # Pull Alpine security fixes the upstream image has not been rebuilt with yet.
 USER root

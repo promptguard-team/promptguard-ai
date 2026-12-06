@@ -20,7 +20,7 @@
   "dependencies": {
     "@quasar/extras": "2.1.0",
     "@vue/devtools-api": "8.2.1",
-    "dompurify": "3.4.18",
+    "dompurify": "3.5.1",
     "markdown-it": "15.0.3",
     "pinia": "4.1.0",
     "quasar": "2.35.5",
@@ -46,7 +46,7 @@
     "vue-tsc": "3.3.14"
   },
   "overrides": {
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "js-beautify": {
       "glob": "14.0.6"
     }
