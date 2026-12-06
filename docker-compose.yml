@@ -131,13 +131,14 @@ services:
     # appuser, and exits so the runtime classifier stays non-root and offline.
     command: >
       sh -c "python -m scripts.fetch_model &&
-      rm -rf /app/models/xlm-roberta-pi/.cache &&
-      chown -R appuser:appuser /app/models/xlm-roberta-pi &&
-      chmod -R a+rX /app/models/xlm-roberta-pi"
+      rm -rf /weights/.cache &&
+      chown -R appuser:appuser /weights &&
+      chmod -R a+rX /weights"
     volumes:
       - ./ml-classifier:/app:ro
-      - ml_weights:/app/models/xlm-roberta-pi
+      - ml_weights:/weights
     environment:
+      MODEL_DIR: /weights
       PYTHONDONTWRITEBYTECODE: '1'
       HF_HOME: /tmp/huggingface
     networks:
@@ -166,8 +167,9 @@ services:
     working_dir: /app
     volumes:
       - ./ml-classifier:/app:ro
-      - ml_weights:/app/models/xlm-roberta-pi:ro
+      - ml_weights:/weights:ro
     environment:
+      MODEL_DIR: /weights
       # Matches the 2-CPU limit below; torch otherwise uses the host core count
       # and oversubscribes the container.
       CLASSIFIER_TORCH_THREADS: '2'
@@ -297,9 +299,8 @@ services:
       - ./grafana/dashboards:/etc/grafana/dashboards:ro
     networks:
       - telemetry_net
-    read_only: true
-    tmpfs:
-      - /tmp
+    # grafana/grafana:10.4.2 does not pre-create /etc/grafana/dashboards, so
+    # rootfs cannot be read_only without crun failing on mkdir for the bind mount.
     security_opt:
       - no-new-privileges:true
     cap_drop:

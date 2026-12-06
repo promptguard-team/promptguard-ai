@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir --upgrade pip setuptools "wheel>=0.46.2" "jaraco.
 RUN groupadd -r appuser && useradd -r -g appuser appuser
 
 WORKDIR /app
+RUN mkdir -p /weights && chown appuser:appuser /weights
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Builder
