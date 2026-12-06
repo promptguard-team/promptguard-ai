@@ -3,8 +3,8 @@
 import httpx
 from sqlalchemy import select
 
-from app.classifier import ClassifierClient
-from app.llm import LLMClient
+from app.clients.classifier import ClassifierClient
+from app.clients.llm import LLMClient
 from app.models import AuditEvent
 
 

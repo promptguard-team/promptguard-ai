@@ -5,20 +5,20 @@ from dataclasses import dataclass
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.classifier import ClassifierClient, ClassifierError
-from app.config import Settings, get_settings
-from app.deps import (
+from app.clients.classifier import ClassifierClient, ClassifierError
+from app.core.config import Settings, get_settings
+from app.api.deps import (
     get_classifier_client,
     get_current_user,
     get_llm_client,
     get_sessionmaker,
 )
-from app.llm import LLMClient, LLMError
-from app.metrics import CHAT_DECISIONS, CHAT_FLAGGED
+from app.clients.llm import LLMClient, LLMError
+from app.core.metrics import CHAT_DECISIONS, CHAT_FLAGGED
 from app.models import AuditAction, AuditEvent, MLStatus, User
-from app.normalize import normalize
-from app.rules import find_secrets, first_rule, redact
-from app.schemas import ChatRequest, ChatResponse
+from app.inspection.normalize import normalize
+from app.inspection.rules import find_secrets, first_rule, redact
+from app.api.schemas import ChatRequest, ChatResponse
 
 logger = logging.getLogger(__name__)
 

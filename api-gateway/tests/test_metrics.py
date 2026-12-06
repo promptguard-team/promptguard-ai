@@ -13,8 +13,8 @@ import httpx
 from httpx import ASGITransport, AsyncClient
 from prometheus_client import REGISTRY
 
-from app.classifier import ClassifierClient
-from app.config import get_settings
+from app.clients.classifier import ClassifierClient
+from app.core.config import get_settings
 from app.main import create_app
 from app.models import AuditAction, MLStatus
 from tests.helpers import override_classifier, override_llm, scoring

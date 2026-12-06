@@ -2,7 +2,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.normalize import compact, normalize, to_original_span
+from app.inspection.normalize import compact, normalize, to_original_span
 
 # No word-boundary anchors on either edge of the credential prefixes: an
 # attacker can defeat a `\b`- or alnum-lookbehind-based anchor simply by

@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.pool import StaticPool
 
 from app.models import AuditAction, AuditEvent, Base, MLStatus, User
-from app.security import hash_password
+from app.core.security import hash_password
 
 
 @pytest_asyncio.fixture

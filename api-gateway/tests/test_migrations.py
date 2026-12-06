@@ -32,7 +32,7 @@ def test_nothing_in_app_creates_tables():
     # Alembic owns the schema. create_all anywhere under app/ would silently
     # fail to add columns to an existing table while appearing to work.
     # Checking only main.py would miss create_all reintroduced through a
-    # different module main.py imports (e.g. app/db.py), so scan the whole
+    # different module main.py imports (e.g. app/core/db.py), so scan the whole
     # package.
     offenders = [
         str(path.relative_to(ROOT))

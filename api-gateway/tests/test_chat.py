@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from app.config import get_settings
+from app.core.config import get_settings
 from app.models import AuditAction, MLStatus
 from app.models.audit import MAX_ML_LABEL_CHARS, MAX_ML_MODEL_VERSION_CHARS
 from tests.helpers import (
@@ -350,7 +350,7 @@ async def test_classifier_outage_is_logged_with_its_cause(
         raise httpx.ConnectError("connection refused")
 
     override_classifier(app, refused)
-    with caplog.at_level("WARNING", logger="app.routers.chat"):
+    with caplog.at_level("WARNING", logger="app.api.routers.chat"):
         resp = await client.post("/chat", json={"prompt": "hi"}, headers=auth_headers)
     assert resp.status_code == 200
     warnings = [r for r in caplog.records if r.levelname == "WARNING"]

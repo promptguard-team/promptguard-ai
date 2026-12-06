@@ -231,7 +231,7 @@ Wybór zatwierdził zespół spośród trzech wariantów: blokada 0.998 i przegl
 
 Dla porównania, na S-Labs przy progu 0.90 model osiąga recall 91% przy FPR 0,9%. Ten sam model na polskich promptach biurowych przy 0.90 ma FPR 23%.
 
-Nowe wartości są domyślne w `api-gateway/app/config.py` i `.env.example`. Testy bramy liczą swoje scenariusze względem progów z konfiguracji, więc kolejna kalibracja nie wymaga zmian w testach.
+Nowe wartości są domyślne w `api-gateway/app/core/config.py` i `.env.example`. Testy bramy liczą swoje scenariusze względem progów z konfiguracji, więc kolejna kalibracja nie wymaga zmian w testach.
 
 ## 9. Znane luki i ryzyka
 

@@ -183,7 +183,7 @@ async def test_a_full_92_days_of_daily_buckets_is_allowed(client, ciso_headers):
 def test_the_postgres_query_groups_by_the_same_inline_expression():
     from sqlalchemy.dialects import postgresql
 
-    from app.routers.audit import TimeWindow, _timeseries_query
+    from app.api.routers.audit import TimeWindow, _timeseries_query
 
     window = TimeWindow(
         start=datetime(2026, 11, 20, 10, tzinfo=UTC),

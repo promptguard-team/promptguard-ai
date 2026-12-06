@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.core.config import Settings
 
 _VALID_SECRET = "test-secret-key-not-for-production-use"  # pragma: allowlist secret
 
@@ -70,8 +70,8 @@ def test_thresholds_outside_the_unit_interval_are_rejected(monkeypatch, field, v
 
 
 async def test_classifier_client_is_available_to_requests(app):
-    from app.classifier import ClassifierClient
-    from app.deps import get_classifier_client
+    from app.clients.classifier import ClassifierClient
+    from app.api.deps import get_classifier_client
 
     class _FakeRequest:
         def __init__(self, app):

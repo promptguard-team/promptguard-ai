@@ -6,7 +6,7 @@ import httpx
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.classifier import ClassifierClient
+from app.clients.classifier import ClassifierClient
 from app.models import Base, MLStatus
 from tests.helpers import audit_events, override_classifier, override_llm, scoring
 

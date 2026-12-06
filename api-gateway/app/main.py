@@ -5,12 +5,12 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.classifier import ClassifierClient
-from app.config import get_settings
-from app.db import build_engine, build_sessionmaker, verify_schema_is_current
-from app.llm import LLMClient
-from app.metrics import setup_metrics
-from app.routers import audit, auth, chat, health
+from app.clients.classifier import ClassifierClient
+from app.core.config import get_settings
+from app.core.db import build_engine, build_sessionmaker, verify_schema_is_current
+from app.clients.llm import LLMClient
+from app.core.metrics import setup_metrics
+from app.api.routers import audit, auth, chat, health
 
 _SENSITIVE_FIELDS = frozenset({"password", "prompt"})
 

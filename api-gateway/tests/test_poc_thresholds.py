@@ -8,7 +8,7 @@ review band reaches the CISO queue.
 
 import pytest
 
-from app.config import get_settings
+from app.core.config import get_settings
 from app.models import AuditAction, MLStatus
 from tests.helpers import audit_events, counting_llm, override_classifier, scoring
 

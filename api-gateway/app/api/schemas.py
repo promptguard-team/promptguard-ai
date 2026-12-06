@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models import AuditAction, MLStatus, UserRole
-from app.timeseries import Bucket
+from app.services.timeseries import Bucket
 
 
 def _lowercase_email(value: str) -> str:

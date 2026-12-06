@@ -1,7 +1,13 @@
 from datetime import datetime, timedelta, timezone
 
 from app.models import AuditAction
-from app.timeseries import DASHBOARD_TZ, Bucket, bucket_floor, bucket_starts, fold_hours
+from app.services.timeseries import (
+    DASHBOARD_TZ,
+    Bucket,
+    bucket_floor,
+    bucket_starts,
+    fold_hours,
+)
 
 UTC = timezone.utc
 

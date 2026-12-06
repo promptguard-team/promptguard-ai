@@ -5,10 +5,10 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.classifier import ClassifierClient
-from app.llm import LLMClient
+from app.clients.classifier import ClassifierClient
+from app.clients.llm import LLMClient
 from app.models import User, UserRole
-from app.security import decode_access_token
+from app.core.security import decode_access_token
 
 _bearer = HTTPBearer(auto_error=False)
 

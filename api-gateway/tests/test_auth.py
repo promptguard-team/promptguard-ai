@@ -4,9 +4,9 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from sqlalchemy import select
 
-from app.config import get_settings
+from app.core.config import get_settings
 from app.models import User
-from app.security import decode_access_token
+from app.core.security import decode_access_token
 
 
 async def test_register_creates_user(client):
