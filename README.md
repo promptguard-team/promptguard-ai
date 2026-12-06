@@ -3,14 +3,17 @@
 Secure AI TRiSM-inspired proxy platform featuring an LLM gateway, CISO analytics, and a safe chat interface. Engineering project.
 
 ## Architecture
+
 The project is based on a microservices architecture (Monorepo) targeted for deployment on a **k3s** cluster.
-* **Frontend Chat:** Vue 3 + Quasar (User interface for prompts)
-* **Frontend CISO:** Vue 3 + Quasar (Analytics dashboard for security)
-* **API Gateway Proxy:** FastAPI (Authorization gateway and LLM proxy)
-* **ML Classifier:** FastAPI + PyTorch (XLM-RoBERTa prompt-injection scoring, Polish and English)
-* **Database:** PostgreSQL
+
+- **Frontend Chat:** Vue 3 + Quasar (User interface for prompts)
+- **Frontend CISO:** Vue 3 + Quasar (Analytics dashboard for security)
+- **API Gateway Proxy:** FastAPI (Authorization gateway and LLM proxy)
+- **ML Classifier:** FastAPI + PyTorch (XLM-RoBERTa prompt-injection scoring, Polish and English)
+- **Database:** PostgreSQL
 
 ## Repository Structure
+
 ```text
 promptguard-ai/
 ├── .github/                # CI/CD configuration and Issue templates
@@ -24,6 +27,7 @@ promptguard-ai/
 ```
 
 ## How to Run Locally
+
 You do not need a local k8s cluster for development. We use Docker.
 
 1. Copy the environment variables file:
@@ -31,25 +35,28 @@ You do not need a local k8s cluster for development. We use Docker.
    - `PROXY_SECRET_KEY` is required and must be at least 32 characters — it
      signs every JWT the gateway issues. Generate one with:
      `openssl rand -hex 32`
+   - `GRAFANA_ADMIN_PASSWORD` is required — Grafana will not start with the
+     default `admin`/`admin` password. Generate one with:
+     `openssl rand -hex 16`
 2. Run the entire environment with:
    `docker compose up --build`
 3. Open the applications:
 
-   | What | URL |
-   |---|---|
-   | Chat | http://localhost:8080/ |
-   | CISO panel | http://localhost:8080/ciso/ (needs the `ciso` role, see `docs/LOCAL_SETUP_PL.md`) |
-   | Prometheus | http://localhost:9090 |
-   | Grafana | http://localhost:3000 (`admin` / `admin` on first login; dashboard *PromptGuard*) |
+   | What       | URL                                                                                                                         |
+   | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+   | Chat       | http://localhost:8080/                                                                                                      |
+   | CISO panel | http://localhost:8080/ciso/ (needs the `ciso` role, see `docs/LOCAL_SETUP_PL.md`)                                           |
+   | Prometheus | http://localhost:9090                                                                                                       |
+   | Grafana    | http://localhost:3000 (credentials from `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` in `.env`; dashboard _PromptGuard_) |
 
-   Grafana comes up with the Prometheus datasource and the *PromptGuard*
+   Grafana comes up with the Prometheus datasource and the _PromptGuard_
    dashboard provisioned from `grafana/`. Edit the JSON there, not in the UI:
    changes made in Grafana are not saved back.
 
 ### Running on Windows
 
-* **`docker compose up --build` fails with `additional privileges requested:
-  pass "--allow=fs.read=...\Dockerfile"`.** Compose builds through buildx
+- **`docker compose up --build` fails with `additional privileges requested:
+pass "--allow=fs.read=...\Dockerfile"`.** Compose builds through buildx
   bake, which compares paths case-sensitively. A terminal opened as `c:\...`
   (VS Code does this) gives the build context a lowercase drive letter while
   the Dockerfile path gets an uppercase one, so bake treats the Dockerfile as
@@ -61,7 +68,7 @@ You do not need a local k8s cluster for development. We use Docker.
   docker compose up --build
   ```
 
-* **Frontend edits do not reload.** Docker Desktop on Windows does not pass
+- **Frontend edits do not reload.** Docker Desktop on Windows does not pass
   file-change events into bind mounts, so the Vite dev servers never see an
   edit. Set `VITE_WATCH_POLLING=true` in `.env` and recreate the `chat` and
   `ciso` containers (`docker compose up -d chat ciso`). Polling costs some CPU,
@@ -75,9 +82,9 @@ the gateway refuses to start if the database is not at the migrations' head —
 a running gateway with no schema would pass every health check while failing to
 audit the prompts it forwards.
 
-* **Fresh database** — nothing to do. The first `docker compose up` creates the
+- **Fresh database** — nothing to do. The first `docker compose up` creates the
   schema from the migrations.
-* **Database created before Alembic was introduced** — the old startup code
+- **Database created before Alembic was introduced** — the old startup code
   built the tables with `create_all`, and `db_data` survives
   `docker compose down`, so such a volume still exists on most dev machines.
   Its tables are there but unstamped, so the baseline revision fails
@@ -108,10 +115,11 @@ service the others wait on), or wrapping the upgrade in a `pg_advisory_lock`.
 Neither is implemented.
 
 ## API Gateway Endpoints
-* `POST /auth/register` — create an account (email, password).
-* `POST /auth/login` — exchange credentials for a JWT access token.
-* `GET /auth/me` — return the authenticated user's own account.
-* `POST /chat` — proxy a prompt to the LLM provider; blocks and audits any
+
+- `POST /auth/register` — create an account (email, password).
+- `POST /auth/login` — exchange credentials for a JWT access token.
+- `GET /auth/me` — return the authenticated user's own account.
+- `POST /chat` — proxy a prompt to the LLM provider; blocks and audits any
   request or reply containing a detected credential or PESEL. Text is
   inspected in a normalized form (zero-width characters removed, spaced-out
   characters joined, look-alike Cyrillic letters in mixed words mapped to
@@ -121,19 +129,20 @@ Neither is implemented.
   `CLASSIFIER_REVIEW_THRESHOLD` it is allowed but flagged for review. If the
   classifier is unavailable the request fails open and the audit row records
   `ml_status = unavailable`.
-* `GET /health` — liveness check.
-* `GET /health/db` — database connectivity check.
-* `GET /metrics` — Prometheus exposition: HTTP request counts and latency,
+- `GET /health` — liveness check.
+- `GET /health/db` — database connectivity check.
+- `GET /metrics` — Prometheus exposition: HTTP request counts and latency,
   `/chat` decisions by `action`/`ml_status`, flagged prompts, and classifier
   round-trip time by outcome. Blocked at the nginx edge; scraped directly by
   the compose Prometheus.
 
 ## ML Classifier Endpoints
-* `POST /classify` — score one prompt; returns `label`, `score` (P(injection))
+
+- `POST /classify` — score one prompt; returns `label`, `score` (P(injection))
   and `model_version`. It returns a measurement, never a verdict.
-* `GET /health` — readiness probe; reports `model_version` and whether the
+- `GET /health` — readiness probe; reports `model_version` and whether the
   served model is a stub (`false` for the current model).
-* `GET /metrics` — Prometheus exposition: HTTP metrics, model inference time,
+- `GET /metrics` — Prometheus exposition: HTTP metrics, model inference time,
   the score distribution, and the served `model_version`.
 
 The classifier serves the pinned XLM-RoBERTa model. See
@@ -143,4 +152,5 @@ thresholds (block 0.998, review 0.99) were calibrated on the PoC evaluation
 set; see [docs/poc/raport-poc.md](docs/poc/raport-poc.md).
 
 ## How to Contribute
+
 Please read the [CONTRIBUTING.md](.github/CONTRIBUTING.md) file before writing your first line of code!
