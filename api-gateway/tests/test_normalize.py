@@ -2,7 +2,12 @@ import time
 
 import pytest
 
-from app.normalize import COLLAPSE_MIN_RUN, compact, normalize, to_original_span
+from app.inspection.normalize import (
+    COLLAPSE_MIN_RUN,
+    compact,
+    normalize,
+    to_original_span,
+)
 
 TRICKY = [
     "\ufdfa" * 50,  # one character whose NFKC form is 18 characters

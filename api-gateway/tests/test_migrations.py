@@ -32,7 +32,7 @@ def test_nothing_in_app_creates_tables():
     # Alembic owns the schema. create_all anywhere under app/ would silently
     # fail to add columns to an existing table while appearing to work.
     # Checking only main.py would miss create_all reintroduced through a
-    # different module main.py imports (e.g. app/db.py), so scan the whole
+    # different module main.py imports (e.g. app/core/db.py), so scan the whole
     # package.
     offenders = [
         str(path.relative_to(ROOT))
@@ -173,3 +173,22 @@ def test_head_indexes_audit_created_at():
     assert {(idx["name"], tuple(idx["column_names"])) for idx in indexes} >= {
         ("ix_audit_events_created_at", ("created_at",))
     }
+
+
+def test_every_audit_action_is_created_by_a_migration():
+    # The drift test above cannot see enum membership on SQLite, but
+    # PostgreSQL's auditaction type rejects any value no migration added, and
+    # it would do so inside the audit write of a live request.
+    from app.models import AuditAction
+
+    migrations = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in (ROOT / "alembic" / "versions").glob("*.py")
+    )
+    missing = [
+        action.value
+        for action in AuditAction
+        if f"'{action.value}'" not in migrations
+        and f'"{action.value}"' not in migrations
+    ]
+    assert not missing, f"no migration adds: {missing}"

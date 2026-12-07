@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from app.llm import LLMClient, LLMError
+from app.clients.llm import LLMClient, LLMError
 
 
 def _client(handler) -> LLMClient:

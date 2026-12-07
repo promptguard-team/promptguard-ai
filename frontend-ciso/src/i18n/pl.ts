@@ -36,6 +36,7 @@ export const pl = {
     blocked_prompt: 'Zablokowany prompt',
     blocked_response: 'Zablokowana odpowiedź',
     provider_error: 'Błąd dostawcy',
+    classifier_error: 'Klasyfikator niedostępny',
   },
   mlStatus: {
     skipped: 'Pominięty',

@@ -6,11 +6,23 @@ import { buildTrendData } from './trendData';
 const points: TimeseriesPoint[] = [
   {
     start: '2026-11-19T00:00:00+01:00',
-    by_action: { allowed: 5, blocked_prompt: 2, blocked_response: 0, provider_error: 1 },
+    by_action: {
+      allowed: 5,
+      blocked_prompt: 2,
+      blocked_response: 0,
+      provider_error: 1,
+      classifier_error: 0,
+    },
   },
   {
     start: '2026-11-20T00:00:00+01:00',
-    by_action: { allowed: 3, blocked_prompt: 0, blocked_response: 1, provider_error: 0 },
+    by_action: {
+      allowed: 3,
+      blocked_prompt: 0,
+      blocked_response: 1,
+      provider_error: 0,
+      classifier_error: 0,
+    },
   },
 ];
 
@@ -24,6 +36,7 @@ describe('buildTrendData', () => {
       'L:blocked_prompt',
       'L:blocked_response',
       'L:provider_error',
+      'L:classifier_error',
     ]);
     expect(data.datasets[1]).toMatchObject({
       data: [2, 0],

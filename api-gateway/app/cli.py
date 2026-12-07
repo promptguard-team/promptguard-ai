@@ -14,8 +14,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.config import get_settings
-from app.db import build_sessionmaker
+from app.core.config import get_settings
+from app.core.db import build_sessionmaker
 from app.models import User, UserRole
 
 
@@ -27,7 +27,7 @@ async def set_role(
     sessionmaker: async_sessionmaker[AsyncSession], email: str, role: UserRole
 ) -> None:
     """Set the role of an existing user."""
-    # Stored emails are lowercased at registration (schemas._lowercase_email).
+    # Stored emails are lowercased at registration (api.schemas._lowercase_email).
     email = email.lower()
     async with sessionmaker() as session:
         result = await session.execute(select(User).where(User.email == email))

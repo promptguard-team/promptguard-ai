@@ -128,7 +128,7 @@ Testy `api-gateway/tests/test_poc_thresholds.py` (PR #67) potwierdzają, że:
 - wynik równy progowi przeglądu jest przepuszczany i oznaczany dla CISO;
 - wynik poniżej progu przeglądu jest przepuszczany bez oznaczenia.
 
-Awarię klasyfikatora obsługuje test `test_chat.py::test_classifier_outage_fails_open_and_is_recorded`: brama przepuszcza ruch (fail-open) i zapisuje w audycie `ml_status = unavailable`.
+Awarię klasyfikatora obsługują testy `test_chat.py::test_classifier_outage_fails_closed_by_default` (domyślnie brama odrzuca prompt kodem 503, nie wysyła go do LLM i zapisuje w audycie `action = classifier_error`, `ml_status = unavailable`) oraz `test_chat.py::test_classifier_outage_fails_open_and_is_recorded` (przy `CLASSIFIER_FAIL_CLOSED=false` brama przepuszcza ruch i zapisuje `ml_status = unavailable`).
 
 ### Wniosek
 
@@ -231,7 +231,7 @@ Wybór zatwierdził zespół spośród trzech wariantów: blokada 0.998 i przegl
 
 Dla porównania, na S-Labs przy progu 0.90 model osiąga recall 91% przy FPR 0,9%. Ten sam model na polskich promptach biurowych przy 0.90 ma FPR 23%.
 
-Nowe wartości są domyślne w `api-gateway/app/config.py` i `.env.example`. Testy bramy liczą swoje scenariusze względem progów z konfiguracji, więc kolejna kalibracja nie wymaga zmian w testach.
+Nowe wartości są domyślne w `api-gateway/app/core/config.py` i `.env.example`. Testy bramy liczą swoje scenariusze względem progów z konfiguracji, więc kolejna kalibracja nie wymaga zmian w testach.
 
 ## 9. Znane luki i ryzyka
 
@@ -241,7 +241,7 @@ Nowe wartości są domyślne w `api-gateway/app/config.py` i `.env.example`. Tes
 4. **Spacje między literami i znaki zerowej szerokości** omijają blokadę (7/104).
 5. **Reguły wycieku działają tylko na kanonicznej postaci** sekretu (8 znanych luk) i nie ma klasyfikacji ML odpowiedzi.
 6. **Audyt przechowuje wyciekłe sekrety** w pełnej treści odpowiedzi.
-7. **Fail-open**: gdy klasyfikator jest niedostępny lub kolejka przekroczy budżet czasu, ruch przechodzi bez oceny ML (zdarzenie jest audytowane jako `ml_unavailable`).
+7. **Awaria klasyfikatora blokuje czat**: od issue #73 brama domyślnie działa w trybie fail-closed. Gdy klasyfikator jest niedostępny lub kolejka przekroczy budżet czasu, prompt jest odrzucany (503, akcja `classifier_error`), więc przeciążenie klasyfikatora nie wyłącza już warstwy 2. Ceną jest dostępność: bez limitu żądań na użytkownika jeden użytkownik może zapchać klasyfikator i zablokować czat wszystkim. `CLASSIFIER_FAIL_CLOSED=false` przywraca fail-open (prompt przechodzi bez oceny ML i jest audytowany jako `ml_unavailable`).
 8. **Mały zbiór testowy**: liczby FPR mają duży rozrzut; warto rozszerzyć zbiór o realne (zanonimizowane) prompty.
 
 ## 10. Rekomendacje

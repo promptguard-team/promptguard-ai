@@ -35,6 +35,8 @@ export const pl = {
     responseBlocked: 'Odpowiedź modelu została zablokowana przez PromptGuard.',
     promptBlocked: 'Wiadomość zablokowana przez politykę bezpieczeństwa.',
     providerUnavailable: 'Dostawca LLM jest niedostępny.',
+    classifierUnavailable:
+      'Kontrola bezpieczeństwa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.',
     networkError: 'Nie udało się połączyć z serwerem.',
   },
 };

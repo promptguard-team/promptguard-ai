@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     # sends most of the attacks that pass the block to the CISO queue.
     classifier_block_threshold: float = 0.998
     classifier_review_threshold: float = 0.99
+    # With no usable verdict, refuse the prompt (503) rather than forward it
+    # unscored: otherwise overloading the classifier switches Layer 2 off.
+    # False restores fail-open for deployments that put availability first.
+    classifier_fail_closed: bool = True
 
     @property
     def database_url(self) -> str:

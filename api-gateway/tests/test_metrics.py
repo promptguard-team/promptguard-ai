@@ -13,11 +13,11 @@ import httpx
 from httpx import ASGITransport, AsyncClient
 from prometheus_client import REGISTRY
 
-from app.classifier import ClassifierClient
-from app.config import get_settings
+from app.clients.classifier import ClassifierClient
+from app.core.config import get_settings
 from app.main import create_app
 from app.models import AuditAction, MLStatus
-from tests.helpers import override_classifier, override_llm, scoring
+from tests.helpers import fail_open, override_classifier, override_llm, scoring
 
 _FAKE_AWS_KEY = "AKIAIOSFODNN7EXAMPLE"  # pragma: allowlist secret
 
@@ -109,7 +109,18 @@ async def test_ml_block_counts_blocked_prompt_ok(app, client, auth_headers):
     assert_only_grew(before, decisions_snapshot(), ("blocked_prompt", "ok"))
 
 
-async def test_classifier_outage_counts_allowed_unavailable(app, client, auth_headers):
+async def test_classifier_outage_counts_classifier_error_unavailable(
+    app, client, auth_headers
+):
+    override_classifier(app, lambda request: httpx.Response(500))
+    before = decisions_snapshot()
+    resp = await client.post("/chat", json={"prompt": "hello"}, headers=auth_headers)
+    assert resp.status_code == 503
+    assert_only_grew(before, decisions_snapshot(), ("classifier_error", "unavailable"))
+
+
+async def test_fail_open_outage_counts_allowed_unavailable(app, client, auth_headers):
+    fail_open(app)
     override_classifier(app, lambda request: httpx.Response(500))
     before = decisions_snapshot()
     resp = await client.post("/chat", json={"prompt": "hello"}, headers=auth_headers)
@@ -185,7 +196,7 @@ async def test_failed_classify_is_timed_as_error(app, client, auth_headers):
     err_before = sample(CLASSIFIER_COUNT, {"outcome": "error"})
     sum_before = sample(CLASSIFIER_SUM, {"outcome": "error"})
     resp = await client.post("/chat", json={"prompt": "hello"}, headers=auth_headers)
-    assert resp.status_code == 200
+    assert resp.status_code == 503
     assert sample(CLASSIFIER_SUM, {"outcome": "error"}) > sum_before
     assert sample(CLASSIFIER_COUNT, {"outcome": "ok"}) == ok_before
     assert sample(CLASSIFIER_COUNT, {"outcome": "error"}) == err_before + 1
@@ -196,7 +207,7 @@ async def test_malformed_classify_response_is_timed_as_error(app, client, auth_h
     err_before = sample(CLASSIFIER_COUNT, {"outcome": "error"})
     sum_before = sample(CLASSIFIER_SUM, {"outcome": "error"})
     resp = await client.post("/chat", json={"prompt": "hello"}, headers=auth_headers)
-    assert resp.status_code == 200
+    assert resp.status_code == 503
     assert sample(CLASSIFIER_SUM, {"outcome": "error"}) > sum_before
     assert sample(CLASSIFIER_COUNT, {"outcome": "error"}) == err_before + 1
 
@@ -217,7 +228,7 @@ async def test_timed_out_classify_is_timed_as_error_at_about_the_budget(
     err_before = sample(CLASSIFIER_COUNT, {"outcome": "error"})
     sum_before = sample(CLASSIFIER_SUM, {"outcome": "error"})
     resp = await client.post("/chat", json={"prompt": "hello"}, headers=auth_headers)
-    assert resp.status_code == 200
+    assert resp.status_code == 503
     assert sample(CLASSIFIER_COUNT, {"outcome": "error"}) == err_before + 1
     elapsed = sample(CLASSIFIER_SUM, {"outcome": "error"}) - sum_before
     assert 0.05 <= elapsed < 1.0

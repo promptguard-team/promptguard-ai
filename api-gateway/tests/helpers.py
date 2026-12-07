@@ -3,8 +3,9 @@
 import httpx
 from sqlalchemy import select
 
-from app.classifier import ClassifierClient
-from app.llm import LLMClient
+from app.clients.classifier import ClassifierClient
+from app.clients.llm import LLMClient
+from app.core.config import get_settings
 from app.models import AuditEvent
 
 
@@ -31,6 +32,12 @@ def override_classifier(app, handler):
     app.state.classifier_client = ClassifierClient(
         base_url="http://ml.test", transport=httpx.MockTransport(handler)
     )
+
+
+def fail_open(app):
+    """Run `app` with CLASSIFIER_FAIL_CLOSED=false (the opt-in fail-open mode)."""
+    settings = get_settings().model_copy(update={"classifier_fail_closed": False})
+    app.dependency_overrides[get_settings] = lambda: settings
 
 
 def scoring(score, label="injection", version="test-model-0"):

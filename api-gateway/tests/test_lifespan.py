@@ -7,8 +7,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from app import main
-from app.db import SchemaVersionError
-from app.db import build_engine as _real_build_engine
+from app.core.db import SchemaVersionError
+from app.core.db import build_engine as _real_build_engine
 
 ROOT = Path(__file__).resolve().parents[1]
 

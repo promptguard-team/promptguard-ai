@@ -37,6 +37,7 @@ describe('ActionBadge', () => {
     ['blocked_prompt', 'Zablokowany prompt', 'action-badge--blocked_prompt'],
     ['blocked_response', 'Zablokowana odpowiedź', 'action-badge--blocked_response'],
     ['provider_error', 'Błąd dostawcy', 'action-badge--provider_error'],
+    ['classifier_error', 'Klasyfikator niedostępny', 'action-badge--classifier_error'],
   ] as const)('renders %s', (action, label, colorClass) => {
     const wrapper = mount(ActionBadge, { props: { action }, global });
 

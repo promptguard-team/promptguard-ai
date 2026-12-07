@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.core.config import Settings
 
 _VALID_SECRET = "test-secret-key-not-for-production-use"  # pragma: allowlist secret
 
@@ -45,6 +45,12 @@ def test_classifier_defaults():
     assert settings.classifier_timeout_seconds == 2.0
     assert settings.classifier_block_threshold == 0.998
     assert settings.classifier_review_threshold == 0.99
+    assert settings.classifier_fail_closed is True
+
+
+def test_fail_open_is_an_explicit_opt_in(monkeypatch):
+    monkeypatch.setenv("CLASSIFIER_FAIL_CLOSED", "false")
+    assert Settings().classifier_fail_closed is False
 
 
 def test_block_threshold_below_review_threshold_is_rejected(monkeypatch):
@@ -70,8 +76,8 @@ def test_thresholds_outside_the_unit_interval_are_rejected(monkeypatch, field, v
 
 
 async def test_classifier_client_is_available_to_requests(app):
-    from app.classifier import ClassifierClient
-    from app.deps import get_classifier_client
+    from app.clients.classifier import ClassifierClient
+    from app.api.deps import get_classifier_client
 
     class _FakeRequest:
         def __init__(self, app):

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import anyio
 import httpx
 
-from app.metrics import CLASSIFIER_REQUEST_SECONDS
+from app.core.metrics import CLASSIFIER_REQUEST_SECONDS
 from app.models.audit import MAX_ML_LABEL_CHARS, MAX_ML_MODEL_VERSION_CHARS
 
 

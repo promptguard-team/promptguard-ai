@@ -74,7 +74,15 @@ describe('KpiTile', () => {
 describe('ActionDonut', () => {
   it('shows an empty state when there are no events', () => {
     const wrapper = mount(ActionDonut, {
-      props: { counts: { allowed: 0, blocked_prompt: 0, blocked_response: 0, provider_error: 0 } },
+      props: {
+        counts: {
+          allowed: 0,
+          blocked_prompt: 0,
+          blocked_response: 0,
+          provider_error: 0,
+          classifier_error: 0,
+        },
+      },
       global,
     });
 
@@ -84,7 +92,15 @@ describe('ActionDonut', () => {
 
   it('draws the chart when there are events', () => {
     const wrapper = mount(ActionDonut, {
-      props: { counts: { allowed: 3, blocked_prompt: 1, blocked_response: 0, provider_error: 0 } },
+      props: {
+        counts: {
+          allowed: 3,
+          blocked_prompt: 1,
+          blocked_response: 0,
+          provider_error: 0,
+          classifier_error: 0,
+        },
+      },
       global,
     });
 

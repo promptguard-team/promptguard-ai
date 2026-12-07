@@ -3,8 +3,8 @@ import uuid
 import jwt
 import pytest
 
-from app.config import get_settings
-from app.security import (
+from app.core.config import get_settings
+from app.core.security import (
     create_access_token,
     decode_access_token,
     hash_password,

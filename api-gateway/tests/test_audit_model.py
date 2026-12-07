@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.pool import StaticPool
 
 from app.models import AuditAction, AuditEvent, Base, MLStatus, User
-from app.security import hash_password
+from app.core.security import hash_password
 
 
 @pytest_asyncio.fixture
@@ -76,6 +76,10 @@ async def test_audit_event_defaults(session: AsyncSession):
 
 def test_provider_error_action_exists():
     assert AuditAction.provider_error.value == "provider_error"
+
+
+def test_classifier_error_action_exists():
+    assert AuditAction.classifier_error.value == "classifier_error"
 
 
 def test_ml_status_members():

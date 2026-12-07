@@ -7,7 +7,7 @@ groups:
     interval: 1m
     rules:
       - uid: pg_ml_unavailable
-        title: ML Classifier Unavailable (Fail-Open Triggered)
+        title: ML Classifier Unavailable
         condition: C
         data:
           - refId: A
@@ -68,8 +68,8 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: "Layer 2 ML classifier unavailable — requests failing open"
-          description: "At least one /chat request bypassed ML classification (ml_status=unavailable) in the last 5 minutes."
+          summary: "Layer 2 ML classifier unavailable — requests refused (fail-closed) or unscored (fail-open)"
+          description: "At least one /chat request got no ML verdict (ml_status=unavailable) in the last 5 minutes. By default it was refused with 503 (action=classifier_error); with CLASSIFIER_FAIL_CLOSED=false it was forwarded unscored."
         labels:
           severity: critical
           component: ml-classifier
@@ -205,7 +205,7 @@ groups:
         for: 2m
         annotations:
           summary: "ML classifier p95 latency approaches 2s gateway timeout"
-          description: "Gateway round-trip p95 to ml-classifier exceeded 1.5s for 2 minutes; risk of timeouts and fail-open events."
+          description: "Gateway round-trip p95 to ml-classifier exceeded 1.5s for 2 minutes; risk of timeouts and classifier_error refusals."
         labels:
           severity: warning
           component: ml-classifier

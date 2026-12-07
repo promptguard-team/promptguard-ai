@@ -53,6 +53,10 @@ describe('MessageBubble', () => {
 
   it.each([
     ['provider', 'Dostawca LLM jest niedostępny.'],
+    [
+      'classifier',
+      'Kontrola bezpieczeństwa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.',
+    ],
     ['network', 'Nie udało się połączyć z serwerem.'],
     ['http', 'Nie udało się połączyć z serwerem.'],
   ] as const)('shows the %s error with a retry button', async (errorKind, copy) => {

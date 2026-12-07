@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from app.rules import find_secrets, first_rule, redact, scan_text
+from app.inspection.rules import find_secrets, first_rule, redact, scan_text
 
 _FAKE_AWS_KEY = "AKIAIOSFODNN7EXAMPLE"  # pragma: allowlist secret
 _FAKE_OPENAI_KEY = "sk-abcdefghijklmnopqrstuvwxyz123456"  # pragma: allowlist secret

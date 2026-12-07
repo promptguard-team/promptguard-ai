@@ -20,6 +20,7 @@ export function makeTitle(text: string): string {
 function errorKindOf(error: unknown): MessageErrorKind {
   if (error instanceof ApiError) {
     if (error.kind === 'provider') return 'provider';
+    if (error.kind === 'classifier') return 'classifier';
     if (error.kind === 'network') return 'network';
     return 'http';
   }

@@ -8,10 +8,10 @@ from pydantic import AwareDatetime, BaseModel
 from sqlalchemy import ColumnElement, DateTime, Select, func, literal_column, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db import get_session
-from app.deps import require_ciso
+from app.core.db import get_session
+from app.api.deps import require_ciso
 from app.models import AuditAction, AuditEvent, MLStatus, User
-from app.schemas import (
+from app.api.schemas import (
     AuditEventDetail,
     AuditEventPage,
     AuditEventSummary,
@@ -19,7 +19,7 @@ from app.schemas import (
     AuditTimeseries,
     TimeseriesPoint,
 )
-from app.timeseries import MAX_WINDOW, Bucket, bucket_starts, fold_hours
+from app.services.timeseries import MAX_WINDOW, Bucket, bucket_starts, fold_hours
 
 router = APIRouter(
     prefix="/audit", tags=["audit"], dependencies=[Depends(require_ciso)]

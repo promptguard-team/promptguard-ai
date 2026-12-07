@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from app.classifier import ClassifierClient, ClassifierError
+from app.clients.classifier import ClassifierClient, ClassifierError
 from app.models.audit import MAX_ML_LABEL_CHARS, MAX_ML_MODEL_VERSION_CHARS
 
 

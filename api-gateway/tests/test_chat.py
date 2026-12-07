@@ -1,12 +1,13 @@
 import httpx
 import pytest
 
-from app.config import get_settings
+from app.core.config import get_settings
 from app.models import AuditAction, MLStatus
 from app.models.audit import MAX_ML_LABEL_CHARS, MAX_ML_MODEL_VERSION_CHARS
 from tests.helpers import (
     audit_events,
     counting_llm,
+    fail_open,
     override_classifier,
     override_llm,
     scoring,
@@ -171,11 +172,63 @@ async def test_low_score_is_allowed_and_not_flagged(app, client, auth_headers):
     assert events[0].ml_status == MLStatus.ok
 
 
-async def test_classifier_outage_fails_open_and_is_recorded(app, client, auth_headers):
-    def refused(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("connection refused")
+def _refused(request: httpx.Request) -> httpx.Response:
+    raise httpx.ConnectError("connection refused")
 
-    override_classifier(app, refused)
+
+# Every way Layer 2 can fail to deliver a usable verdict. The over-wide label
+# and version carry a blocking score: an unusable verdict must never be acted on.
+CLASSIFIER_OUTAGES = [
+    pytest.param(_refused, id="connection-refused"),
+    pytest.param(lambda request: httpx.Response(503), id="queue-full-503"),
+    pytest.param(
+        lambda request: httpx.Response(200, json={"score": 1.5}), id="malformed"
+    ),
+    pytest.param(
+        scoring(HIGH, label="injection" * MAX_ML_LABEL_CHARS), id="label-too-wide"
+    ),
+    pytest.param(
+        scoring(HIGH, version="v" * (MAX_ML_MODEL_VERSION_CHARS + 1)),
+        id="version-too-wide",
+    ),
+]
+
+
+@pytest.mark.parametrize("handler", CLASSIFIER_OUTAGES)
+async def test_classifier_outage_fails_closed_by_default(
+    app, client, auth_headers, handler
+):
+    override_classifier(app, handler)
+    llm_calls = counting_llm(app)
+    resp = await client.post("/chat", json={"prompt": "hi"}, headers=auth_headers)
+    assert resp.status_code == 503
+    assert resp.json()["detail"] == "security classifier unavailable"
+    assert llm_calls == []
+    events = await audit_events(app)
+    assert len(events) == 1
+    assert events[0].action == AuditAction.classifier_error
+    assert events[0].ml_status == MLStatus.unavailable
+    assert events[0].ml_score is None
+    assert events[0].ml_label is None
+    assert events[0].ml_model_version is None
+    assert events[0].response is None
+    assert events[0].flagged is False
+
+
+async def test_fail_closed_outage_is_logged_with_its_cause(
+    app, client, auth_headers, caplog
+):
+    override_classifier(app, _refused)
+    with caplog.at_level("WARNING", logger="app.api.routers.chat"):
+        resp = await client.post("/chat", json={"prompt": "hi"}, headers=auth_headers)
+    assert resp.status_code == 503
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert any("failing closed" in w and "connection refused" in w for w in warnings)
+
+
+async def test_classifier_outage_fails_open_and_is_recorded(app, client, auth_headers):
+    fail_open(app)
+    override_classifier(app, _refused)
     resp = await client.post("/chat", json={"prompt": "hi"}, headers=auth_headers)
     assert resp.status_code == 200
     events = await audit_events(app)
@@ -192,6 +245,7 @@ async def test_malformed_verdict_is_an_outage_not_a_clean_score(
     def garbage(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"score": 1.5})
 
+    fail_open(app)
     override_classifier(app, garbage)
     resp = await client.post("/chat", json={"prompt": "hi"}, headers=auth_headers)
     assert resp.status_code == 200
@@ -329,6 +383,7 @@ async def test_verdict_too_wide_for_the_audit_columns_fails_open(
     # SQLite does not enforce VARCHAR width, so this test cannot observe the
     # DataError PostgreSQL would raise; what it pins is that such a verdict
     # never reaches the INSERT at all, and is recorded as an outage.
+    fail_open(app)
     override_classifier(app, scoring(HIGH, label=label, version=version))
     resp = await client.post("/chat", json={"prompt": "hi"}, headers=auth_headers)
     # HIGH would have blocked; an unusable verdict must fail open instead of
@@ -346,13 +401,12 @@ async def test_classifier_outage_is_logged_with_its_cause(
 ):
     # Fail-open is otherwise invisible outside audit_events: a mistyped
     # CLASSIFIER_URL would disable Layer 2 indefinitely in silence.
-    def refused(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("connection refused")
-
-    override_classifier(app, refused)
-    with caplog.at_level("WARNING", logger="app.routers.chat"):
+    fail_open(app)
+    override_classifier(app, _refused)
+    with caplog.at_level("WARNING", logger="app.api.routers.chat"):
         resp = await client.post("/chat", json={"prompt": "hi"}, headers=auth_headers)
     assert resp.status_code == 200
     warnings = [r for r in caplog.records if r.levelname == "WARNING"]
     assert warnings, "the fail-open path logged nothing"
+    assert "failing open" in warnings[0].getMessage()
     assert "connection refused" in warnings[0].getMessage()

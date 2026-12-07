@@ -27,7 +27,13 @@ vi.mock('vue-chartjs', async () => {
 
 const stats: AuditStats = {
   total: 8,
-  by_action: { allowed: 5, blocked_prompt: 2, blocked_response: 0, provider_error: 1 },
+  by_action: {
+    allowed: 5,
+    blocked_prompt: 2,
+    blocked_response: 0,
+    provider_error: 1,
+    classifier_error: 0,
+  },
   flagged: 1,
   ml_unavailable: 2,
 };
@@ -157,7 +163,13 @@ describe('DashboardPage', () => {
   it('shows an empty share when there were no requests', async () => {
     vi.mocked(getStats).mockResolvedValue({
       total: 0,
-      by_action: { allowed: 0, blocked_prompt: 0, blocked_response: 0, provider_error: 0 },
+      by_action: {
+        allowed: 0,
+        blocked_prompt: 0,
+        blocked_response: 0,
+        provider_error: 0,
+        classifier_error: 0,
+      },
       flagged: 0,
       ml_unavailable: 0,
     });

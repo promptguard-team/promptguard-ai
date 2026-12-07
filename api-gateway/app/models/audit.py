@@ -22,7 +22,7 @@ from app.models.base import Base
 # Column widths the gateway also enforces before an INSERT is attempted: on
 # PostgreSQL an over-long value raises DataError inside the audit write, which
 # on the allowed path happens *after* the prompt has reached the provider.
-# app/classifier.py imports these, so the two cannot drift apart.
+# app/clients/classifier.py imports these, so the two cannot drift apart.
 MAX_ML_LABEL_CHARS = 32
 MAX_ML_MODEL_VERSION_CHARS = 64
 
@@ -34,6 +34,9 @@ class AuditAction(str, enum.Enum):
     blocked_prompt = "blocked_prompt"
     blocked_response = "blocked_response"
     provider_error = "provider_error"
+    # Layer 2 gave no usable verdict and CLASSIFIER_FAIL_CLOSED refused the
+    # request. Kept apart from blocked_prompt: an outage is not an attack.
+    classifier_error = "classifier_error"
 
 
 class MLStatus(str, enum.Enum):

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-_ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+_ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 
 class SchemaVersionError(RuntimeError):

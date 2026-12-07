@@ -94,6 +94,7 @@ describe('stores/conversations', () => {
 
   it.each([
     [new ApiError('provider', 502), 'provider'],
+    [new ApiError('classifier', 503), 'classifier'],
     [new ApiError('network'), 'network'],
     [new ApiError('http', 500), 'http'],
     [new ApiError('unauthorized', 401), 'http'],
@@ -195,6 +196,8 @@ describe('stores/conversations', () => {
     await store.send(id, 'bad');
     send.mockRejectedValueOnce(new ApiError('provider', 502));
     await store.send(id, 'flaky');
+    send.mockRejectedValueOnce(new ApiError('classifier', 503));
+    await store.send(id, 'unscored');
 
     const raw = localStorage.getItem(storageKey('u1'));
     expect(raw).not.toBeNull();
@@ -209,6 +212,8 @@ describe('stores/conversations', () => {
       ['user', 'blocked', 'bad', undefined],
       ['user', 'ok', 'flaky', undefined],
       ['assistant', 'error', '', 'provider'],
+      ['user', 'ok', 'unscored', undefined],
+      ['assistant', 'error', '', 'classifier'],
     ]);
   });
 
