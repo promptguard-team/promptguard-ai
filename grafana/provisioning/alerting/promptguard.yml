@@ -1,0 +1,279 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: promptguard-security-and-health
+    folder: PromptGuard
+    interval: 1m
+    rules:
+      - uid: pg_ml_unavailable
+        title: ML Classifier Unavailable (Fail-Open Triggered)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(increase(promptguard_chat_decisions_total{ml_status="unavailable"}[5m]))
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+              type: range
+              datasource:
+                type: prometheus
+                uid: prometheus
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              type: reduce
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    type: last
+                  type: query
+              expression: B
+              type: threshold
+              refId: C
+              datasource:
+                type: __expr__
+                uid: __expr__
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: "Layer 2 ML classifier unavailable — requests failing open"
+          description: "At least one /chat request bypassed ML classification (ml_status=unavailable) in the last 5 minutes."
+        labels:
+          severity: critical
+          component: ml-classifier
+
+      - uid: pg_target_down
+        title: PromptGuard Scrape Target Down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: up{job=~"promptguard-api|promptguard-ml|postgres-exporter"}
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+              type: range
+              datasource:
+                type: prometheus
+                uid: prometheus
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              type: reduce
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    type: last
+                  type: query
+              expression: B
+              type: threshold
+              refId: C
+              datasource:
+                type: __expr__
+                uid: __expr__
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 1m
+        annotations:
+          summary: "PromptGuard service {{ $labels.job }} is unreachable"
+          description: "Prometheus could not scrape {{ $labels.job }} ({{ $labels.instance }}) for over 1 minute."
+        labels:
+          severity: critical
+          component: infrastructure
+
+      - uid: pg_ml_high_latency
+        title: ML Classifier Round-Trip Latency High (p95 > 1.5s)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: histogram_quantile(0.95, sum by (le) (rate(promptguard_classifier_request_seconds_bucket{outcome="ok"}[5m])))
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+              type: range
+              datasource:
+                type: prometheus
+                uid: prometheus
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              type: reduce
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 1.5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    type: last
+                  type: query
+              expression: B
+              type: threshold
+              refId: C
+              datasource:
+                type: __expr__
+                uid: __expr__
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: "ML classifier p95 latency approaches 2s gateway timeout"
+          description: "Gateway round-trip p95 to ml-classifier exceeded 1.5s for 2 minutes; risk of timeouts and fail-open events."
+        labels:
+          severity: warning
+          component: ml-classifier
+
+      - uid: pg_ml_stub_model
+        title: ML Classifier Serving Stub Model
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(promptguard_ml_model_info{stub="true"})
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+              type: range
+              datasource:
+                type: prometheus
+                uid: prometheus
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              type: reduce
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    type: last
+                  type: query
+              expression: B
+              type: threshold
+              refId: C
+              datasource:
+                type: __expr__
+                uid: __expr__
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: "ML classifier is serving a stub artifact"
+          description: "ml-classifier reported stub=true; its verdicts are not a real security control."
+        labels:
+          severity: critical
+          component: ml-classifier

@@ -11,9 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  packages: write
-  security-events: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,6 +20,7 @@ concurrency:
 jobs:
   test:
     name: Build, Test and Analyze
+    if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     defaults:
@@ -87,6 +86,9 @@ jobs:
     name: Build and Scan Docker Image
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Download the repository code
@@ -95,10 +97,10 @@ jobs:
       - name: Build Local Image for Security Audit
         working-directory: ./api-gateway
         run: |
-          docker build -t promptguard-api:test .
+          docker build --target prod -t promptguard-api:test .
 
       - name: Step 6 - Trivy Vulnerability Scanner (Container Security)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: 'promptguard-api:test'
           format: 'table'
@@ -107,6 +109,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
       - name: Step 7 - Logging in to GHCR
+        if: (github.event_name == 'pull_request' && github.event.pull_request.merged == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -114,6 +117,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Step 8 - Push Verified Image to GHCR
+        if: (github.event_name == 'pull_request' && github.event.pull_request.merged == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
         working-directory: ./api-gateway
         run: |
           IMAGE_BASE=ghcr.io/${{ github.repository_owner }}/promptguard-api
@@ -131,6 +135,8 @@ jobs:
     name: Trigger Release
     needs: build-and-scan
     if: github.event.pull_request.merged == true
+    permissions:
+      contents: write
     uses: ./.github/workflows/reusable-release.yml
     with:
       app_name: 'api-gateway'

@@ -11,9 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  packages: write
-  security-events: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,6 +20,7 @@ concurrency:
 jobs:
   test:
     name: Build, Test and Analyze
+    if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     defaults:
@@ -35,7 +34,7 @@ jobs:
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: './frontend-ciso/package-lock.json'
 
@@ -44,11 +43,11 @@ jobs:
 
       - name: Step 2 - Code Quality (Linters and Formatters)
         run: |
-          npm run lint --if-present
-          npm run format --if-present
+          npm run lint
+          npm run format
 
       - name: Step 3 - Unit Tests
-        run: npm test --if-present
+        run: npm test
 
       - name: Step 4 - DevSecOps Security (SAST)
         run: npm audit
@@ -63,7 +62,7 @@ jobs:
           pip install detect-secrets
           detect-secrets scan > secrets-report.json
           if [ "$(jq '.results | length' secrets-report.json)" -gt 0 ]; then
-            echo "❌ CRITICAL: Potential secrets have been detected in the React/JS code!"
+            echo "❌ CRITICAL: Potential secrets have been detected in the frontend code!"
             cat secrets-report.json
             exit 1
           else
@@ -74,6 +73,9 @@ jobs:
     name: Build and Scan Docker Image
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Download the repository code
@@ -82,10 +84,10 @@ jobs:
       - name: Build Local Image for Security Audit
         working-directory: ./frontend-ciso
         run: |
-          docker build -t frontend-ciso:test .
+          docker build --target prod -t frontend-ciso:test .
 
       - name: Step 6 - Trivy Vulnerability Scanner (Container Security)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: 'frontend-ciso:test'
           format: 'table'
@@ -94,6 +96,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
       - name: Step 7 - Logging in to GHCR
+        if: (github.event_name == 'pull_request' && github.event.pull_request.merged == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -101,6 +104,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Step 8 - Push Verified Image to GHCR
+        if: (github.event_name == 'pull_request' && github.event.pull_request.merged == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
         working-directory: ./frontend-ciso
         run: |
           IMAGE_BASE=ghcr.io/${{ github.repository_owner }}/frontend-ciso
@@ -118,6 +122,8 @@ jobs:
     name: Trigger Release
     needs: build-and-scan
     if: github.event.pull_request.merged == true
+    permissions:
+      contents: write
     uses: ./.github/workflows/reusable-release.yml
     with:
       app_name: 'frontend-ciso'
