@@ -5,6 +5,7 @@ export const AUDIT_ACTIONS = [
   'blocked_prompt',
   'blocked_response',
   'provider_error',
+  'classifier_error',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const BLOCKED_ACTIONS: readonly AuditAction[] = ['blocked_prompt', 'blocked_response'];

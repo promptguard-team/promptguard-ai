@@ -1,4 +1,5 @@
-export type ApiErrorKind = 'unauthorized' | 'forbidden' | 'provider' | 'network' | 'http';
+export type ApiErrorKind =
+  'unauthorized' | 'forbidden' | 'provider' | 'classifier' | 'network' | 'http';
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind;
@@ -91,6 +92,9 @@ export async function request<T>(
       throw new ApiError('forbidden', 403, detail);
     case 502:
       throw new ApiError('provider', 502, detail);
+    case 503:
+      // The gateway fails closed: its security classifier could not score the prompt.
+      throw new ApiError('classifier', 503, detail);
     default:
       throw new ApiError('http', response.status, detail);
   }

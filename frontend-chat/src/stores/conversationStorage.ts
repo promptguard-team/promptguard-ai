@@ -6,7 +6,7 @@ const STORAGE_VERSION = 1;
 
 const ROLES: readonly unknown[] = ['user', 'assistant'];
 const STATUSES: readonly unknown[] = ['sending', 'ok', 'blocked', 'error'];
-const ERROR_KINDS: readonly unknown[] = ['provider', 'network', 'http'];
+const ERROR_KINDS: readonly unknown[] = ['provider', 'classifier', 'network', 'http'];
 
 interface StoredState {
   version: number;

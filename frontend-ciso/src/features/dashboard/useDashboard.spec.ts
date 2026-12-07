@@ -13,7 +13,13 @@ vi.mock('@/api/audit', async (importOriginal) => {
 
 const stats: AuditStats = {
   total: 8,
-  by_action: { allowed: 5, blocked_prompt: 2, blocked_response: 0, provider_error: 1 },
+  by_action: {
+    allowed: 5,
+    blocked_prompt: 2,
+    blocked_response: 0,
+    provider_error: 1,
+    classifier_error: 0,
+  },
   flagged: 1,
   ml_unavailable: 2,
 };

@@ -119,8 +119,11 @@ Neither is implemented.
   audit as `[REDACTED:<rule>]`. After the rule engine, the prompt is scored by the ML Classifier (Layer 2): at or above
   `CLASSIFIER_BLOCK_THRESHOLD` it is blocked, at or above
   `CLASSIFIER_REVIEW_THRESHOLD` it is allowed but flagged for review. If the
-  classifier is unavailable the request fails open and the audit row records
-  `ml_status = unavailable`.
+  classifier gives no usable verdict (down, queue full, timeout, malformed
+  reply) the request fails closed: `503`, the prompt never reaches the LLM, and
+  the audit row records `action = classifier_error`, `ml_status = unavailable`.
+  `CLASSIFIER_FAIL_CLOSED=false` switches to fail-open: the prompt is forwarded
+  unscored and recorded as `allowed` with `ml_status = unavailable`.
 * `GET /health` — liveness check.
 * `GET /health/db` — database connectivity check.
 * `GET /metrics` — Prometheus exposition: HTTP request counts and latency,

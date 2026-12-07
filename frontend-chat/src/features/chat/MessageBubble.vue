@@ -17,8 +17,13 @@ const html = computed(() =>
     : '',
 );
 
+const ERROR_COPY_KEYS: Partial<Record<NonNullable<Message['errorKind']>, string>> = {
+  provider: 'chat.providerUnavailable',
+  classifier: 'chat.classifierUnavailable',
+};
+
 const errorCopy = computed(() =>
-  props.message.errorKind === 'provider' ? t('chat.providerUnavailable') : t('chat.networkError'),
+  t(ERROR_COPY_KEYS[props.message.errorKind ?? 'network'] ?? 'chat.networkError'),
 );
 </script>
 

@@ -34,6 +34,9 @@ class AuditAction(str, enum.Enum):
     blocked_prompt = "blocked_prompt"
     blocked_response = "blocked_response"
     provider_error = "provider_error"
+    # Layer 2 gave no usable verdict and CLASSIFIER_FAIL_CLOSED refused the
+    # request. Kept apart from blocked_prompt: an outage is not an attack.
+    classifier_error = "classifier_error"
 
 
 class MLStatus(str, enum.Enum):

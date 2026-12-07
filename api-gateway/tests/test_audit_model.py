@@ -78,6 +78,10 @@ def test_provider_error_action_exists():
     assert AuditAction.provider_error.value == "provider_error"
 
 
+def test_classifier_error_action_exists():
+    assert AuditAction.classifier_error.value == "classifier_error"
+
+
 def test_ml_status_members():
     assert {s.value for s in MLStatus} == {"skipped", "ok", "unavailable"}
 

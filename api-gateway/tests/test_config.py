@@ -45,6 +45,12 @@ def test_classifier_defaults():
     assert settings.classifier_timeout_seconds == 2.0
     assert settings.classifier_block_threshold == 0.998
     assert settings.classifier_review_threshold == 0.99
+    assert settings.classifier_fail_closed is True
+
+
+def test_fail_open_is_an_explicit_opt_in(monkeypatch):
+    monkeypatch.setenv("CLASSIFIER_FAIL_CLOSED", "false")
+    assert Settings().classifier_fail_closed is False
 
 
 def test_block_threshold_below_review_threshold_is_rejected(monkeypatch):

@@ -49,6 +49,7 @@ describe('api/client', () => {
     [401, 'unauthorized'],
     [403, 'forbidden'],
     [502, 'provider'],
+    [503, 'classifier'],
     [500, 'http'],
   ] as const)('maps HTTP %i to ApiError kind "%s" with the detail', async (status, kind) => {
     fetchMock.mockResolvedValue(jsonResponse(status, { detail: 'why' }));

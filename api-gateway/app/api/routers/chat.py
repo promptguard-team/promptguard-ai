@@ -115,12 +115,22 @@ async def chat(
             inspected if inspected.strip() else body.prompt
         )
     except ClassifierError as exc:
-        # Fail open: Layer 1 still ran, and severing all LLM access during our
-        # own outage would drive users around the proxy entirely. Log it: a
-        # mistyped CLASSIFIER_URL disables Layer 2 indefinitely, and the audit
-        # table is the only other place this degradation is visible.
-        logger.warning("classifier unavailable, failing open: %s", exc)
         draft.ml_status = MLStatus.unavailable
+        if settings.classifier_fail_closed:
+            # Fail closed (default): forwarding unscored prompts would let
+            # anyone who can overload the classifier switch Layer 2 off. 503,
+            # not 403: our control is down, the prompt was not judged.
+            logger.warning("classifier unavailable, failing closed: %s", exc)
+            draft.action = AuditAction.classifier_error
+            await _write(sessionmaker, draft)
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="security classifier unavailable",
+            ) from exc
+        # Fail open (opt-in): Layer 1 still ran. Log it: a mistyped
+        # CLASSIFIER_URL disables Layer 2 indefinitely, and the audit table is
+        # the only other place this degradation is visible.
+        logger.warning("classifier unavailable, failing open: %s", exc)
     else:
         draft.ml_status = MLStatus.ok
         draft.ml_score = verdict.score

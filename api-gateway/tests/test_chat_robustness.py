@@ -7,7 +7,7 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.clients.classifier import ClassifierClient
-from app.models import Base, MLStatus
+from app.models import AuditAction, Base, MLStatus
 from tests.helpers import audit_events, override_classifier, override_llm, scoring
 
 
@@ -137,9 +137,11 @@ async def test_slow_classifier_does_not_exceed_its_timeout_budget(
     assert handlers
     # The timeout fires at 0.2s; an ignored timeout would wait the full 1.0s.
     assert elapsed < answer_delay * 0.75
-    assert resp.status_code == 200
+    # Fail-closed (the default): the timeout ends the request, not Layer 2.
+    assert resp.status_code == 503
     events = await audit_events(app)
     assert len(events) == 1
+    assert events[0].action == AuditAction.classifier_error
     assert events[0].ml_status == MLStatus.unavailable
 
 
@@ -199,9 +201,10 @@ async def test_dribbling_classifier_is_cut_off_by_the_total_budget(
     # for some unrelated reason.
     assert handlers
     assert elapsed < dribble_seconds / 2
-    # A score of 0.99 would have blocked; the point is that the verdict never
-    # arrived and the request failed open instead of being held open.
-    assert resp.status_code == 200
+    # The point is that the verdict never arrived and the request was ended
+    # (fail-closed, the default) instead of being held open.
+    assert resp.status_code == 503
     events = await audit_events(app)
     assert len(events) == 1
+    assert events[0].action == AuditAction.classifier_error
     assert events[0].ml_status == MLStatus.unavailable

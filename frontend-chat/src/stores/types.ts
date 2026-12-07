@@ -1,6 +1,6 @@
 export type MessageRole = 'user' | 'assistant';
 export type MessageStatus = 'sending' | 'ok' | 'blocked' | 'error';
-export type MessageErrorKind = 'provider' | 'network' | 'http';
+export type MessageErrorKind = 'provider' | 'classifier' | 'network' | 'http';
 
 export interface Message {
   id: string;
