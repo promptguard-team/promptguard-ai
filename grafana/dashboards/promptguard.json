@@ -504,7 +504,7 @@
           "refId": "A"
         }
       ],
-      "description": "Seen from the gateway. Above the 2 s budget (CLASSIFIER_TIMEOUT_SECONDS) requests fail open.",
+      "description": "Seen from the gateway. Above the 2 s budget (CLASSIFIER_TIMEOUT_SECONDS) requests are refused with 503 (fail-closed default).",
       "fieldConfig": {
         "defaults": {
           "custom": {
