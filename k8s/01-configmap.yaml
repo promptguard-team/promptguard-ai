@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: promptguard-config
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: promptguard-config
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: config
+    app.kubernetes.io/managed-by: kustomize
+data:
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "promptguard_db"
+  CLASSIFIER_URL: "http://ml-classifier:7000"
+  CLASSIFIER_TIMEOUT_SECONDS: "2.0"
+  CLASSIFIER_BLOCK_THRESHOLD: "0.998"
+  CLASSIFIER_REVIEW_THRESHOLD: "0.99"
+  CLASSIFIER_FAIL_CLOSED: "true"
+  LLM_API_BASE: "https://api.openai.com/v1"
+  LLM_MODEL: "gpt-4o-mini"
+  CLASSIFIER_TORCH_THREADS: "2"
+  CLASSIFIER_MAX_WINDOWS: "3"
+  CLASSIFIER_MAX_CONCURRENCY: "1"
+  CLASSIFIER_QUEUE_TIMEOUT_SECONDS: "1.5"
