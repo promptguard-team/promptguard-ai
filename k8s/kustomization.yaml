@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - 00-namespace.yaml
+  - 01-configmap.yaml
+  - 02-sealed-secrets.yaml
+  - 10-postgres.yaml
+  - 11-alembic-job.yaml
+  - 20-ml-classifier.yaml
+  - 21-api-gateway.yaml
+  - 30-frontends.yaml
+  - 40-ingress.yaml
+  - 50-network-policies.yaml
+  - 60-monitoring.yaml
+
+# Copies of grafana/dashboards/promptguard.json and
+# grafana/provisioning/alerting/promptguard.yml kept under k8s/files/ so
+# `kubectl apply -k k8s/` works out of the box under Kustomize's default
+# root-only load restrictor.
+configMapGenerator:
+  - name: grafana-dashboard-promptguard
+    namespace: promptguard
+    files:
+      - promptguard.json=files/promptguard.json
+    options:
+      disableNameSuffixHash: true
+  - name: grafana-alerting-promptguard
+    namespace: promptguard
+    files:
+      - promptguard.yml=files/promptguard-alerts.yml
+    options:
+      disableNameSuffixHash: true
