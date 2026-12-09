@@ -111,6 +111,15 @@ spec:
       services:
         - name: api-gateway
           port: 8000
+    # OpenAPI schema requested at /openapi.json by Swagger UI.
+    - match: Host(`promptguard.internal`) && Path(`/openapi.json`)
+      kind: Rule
+      priority: 70
+      middlewares:
+        - name: security-headers
+      services:
+        - name: api-gateway
+          port: 8000
     # All other API endpoints (/api/auth/*, /api/audit/*, /api/health*).
     - match: Host(`promptguard.internal`) && PathPrefix(`/api`)
       kind: Rule
