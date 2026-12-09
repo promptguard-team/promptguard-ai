@@ -1,0 +1,166 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: api-gateway
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: api-gateway
+        app.kubernetes.io/part-of: promptguard
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/managed-by: kustomize
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api-gateway
+          image: ghcr.io/promptguard-team/promptguard-api:latest
+          imagePullPolicy: Always
+          # Schema migrations are owned by the dedicated alembic-migrate Job
+          # (11-alembic-job.yaml), eliminating multi-replica migration races.
+          # Startup still fails closed if the schema is not at Alembic head.
+          command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: promptguard-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: promptguard-secrets
+                  key: POSTGRES_PASSWORD
+            - name: PROXY_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: promptguard-secrets
+                  key: PROXY_SECRET_KEY
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: promptguard-secrets
+                  key: OPENAI_API_KEY
+            - name: CLASSIFIER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: CLASSIFIER_URL
+            - name: CLASSIFIER_TIMEOUT_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: CLASSIFIER_TIMEOUT_SECONDS
+            - name: CLASSIFIER_BLOCK_THRESHOLD
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: CLASSIFIER_BLOCK_THRESHOLD
+            - name: CLASSIFIER_REVIEW_THRESHOLD
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: CLASSIFIER_REVIEW_THRESHOLD
+            - name: CLASSIFIER_FAIL_CLOSED
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: CLASSIFIER_FAIL_CLOSED
+            - name: LLM_API_BASE
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: LLM_API_BASE
+            - name: LLM_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: promptguard-config
+                  key: LLM_MODEL
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "384Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /health/db
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
