@@ -48,15 +48,24 @@ sudo ufw allow from 10.43.0.0/16 to any
 sudo ufw enable
 ```
 
-### Step 2 — Install K3s (Debian VM)
+### Step 2 — Install K3s (Debian VM) & Configure Workstation
 
-Pin the VM's static IP (e.g. `192.168.122.5` via libvirt DHCP reservation) into the API Server TLS certificate and keep `kubeconfig` restricted to `0600`:
+Install `kubectl` and `kubeseal` on your workstation first, then on the **Debian VM** pin the static IP (e.g. `192.168.122.5` via libvirt DHCP reservation) into the API Server TLS certificate and keep `kubeconfig` restricted to `0600`:
 
 ```bash
 curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --tls-san 192.168.122.5 --write-kubeconfig-mode 0600" sh -
 ```
 
-Copy `/etc/rancher/k3s/k3s.yaml` to your workstation (`~/.kube/promptguard-k3s.yaml`, `chmod 600`), replace `127.0.0.1` with `192.168.122.5`, and export `KUBECONFIG=~/.kube/promptguard-k3s.yaml`.
+Fetch the kubeconfig to your **workstation**, replace `127.0.0.1` with the VM IP, and point `kubectl` at it:
+
+```bash
+mkdir -p ~/.kube
+ssh mpolak@192.168.122.5 "sudo cat /etc/rancher/k3s/k3s.yaml" \
+  | sed 's/127.0.0.1/192.168.122.5/g' > ~/.kube/promptguard-k3s.yaml
+chmod 600 ~/.kube/promptguard-k3s.yaml
+export KUBECONFIG=~/.kube/promptguard-k3s.yaml
+kubectl get nodes
+```
 
 ### Step 3 — Install Bitnami Sealed Secrets (Workstation)
 
@@ -95,7 +104,20 @@ URLs:
 - **API Swagger:** `http://promptguard.internal/api/docs`
 - **Grafana:** `http://grafana.promptguard.internal/`
 
-## 4. Rotating Secrets or Updating the LLM API Key
+## 4. Day-2 Operations (Rebooting Host / Starting the Cluster)
+
+K3s is a **stateful cluster** managed by `systemd`. Unlike `docker compose up`, you do **not** need to re-apply manifests after restarting your workstation or the Debian VM.
+
+1. Start the Debian KVM VM (via Virt-Manager or `virsh start <vm-name>`).
+2. Wait ~30–60 seconds for K3s and all pods (including `ml-classifier` model load) to become `Ready`.
+3. In your workstation shell, export `KUBECONFIG` and verify pod health:
+   ```bash
+   export KUBECONFIG=~/.kube/promptguard-k3s.yaml
+   kubectl -n promptguard get pods
+   ```
+4. Only run `kubectl apply -k k8s/` when you **modify manifests** in `k8s/` (always use **`-k`**, never `-f`, because `k8s/` uses Kustomize).
+
+## 5. Rotating Secrets or Updating the LLM API Key
 
 To update a single key (for example `OPENAI_API_KEY`) without regenerating the remaining secrets:
 
@@ -112,7 +134,7 @@ kubectl -n promptguard rollout restart deployment/api-gateway
 
 _(If you also changed `LLM_API_BASE` or `LLM_MODEL` in `k8s/01-configmap.yaml`, apply it before restarting `api-gateway`.)_
 
-## 5. Disaster Recovery for Sealed Secrets (Important!)
+## 6. Disaster Recovery for Sealed Secrets (Important!)
 
 `k8s/02-sealed-secrets.yaml` is asymmetrically encrypted with the private key generated inside **this specific cluster** by `sealed-secrets-controller`.
 
