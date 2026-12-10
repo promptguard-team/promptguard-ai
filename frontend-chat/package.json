@@ -38,7 +38,7 @@
     "eslint": "10.15.0",
     "eslint-plugin-vue": "10.12.1",
     "jsdom": "31.0.1",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "sass-embedded": "1.108.2",
     "typescript": "5.9.3",
     "vite": "8.3.8",
