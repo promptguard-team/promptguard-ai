@@ -28,7 +28,7 @@ from app.core.db import build_sessionmaker
 from app.core.security import hash_password
 from app.models import User, UserRole
 
-PASSWORD_ENV = "PROMPTGUARD_PASSWORD"
+CREDENTIAL_ENV = "PROMPTGUARD_PASSWORD"
 
 
 class UserNotFoundError(LookupError):
@@ -84,7 +84,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     create_parser = commands.add_parser(
         "create-user",
-        help=f"create an account; password from ${PASSWORD_ENV} or a prompt",
+        help=f"create an account; password from ${CREDENTIAL_ENV} or a prompt",
     )
     create_parser.add_argument("email")
     create_parser.add_argument(
@@ -100,7 +100,7 @@ async def run(argv: list[str], sessionmaker: async_sessionmaker[AsyncSession]) -
     """Parse `argv` and execute the command against `sessionmaker`."""
     args = build_parser().parse_args(argv)
     if args.command == "create-user":
-        password = os.environ.get(PASSWORD_ENV) or getpass.getpass("password: ")
+        password = os.environ.get(CREDENTIAL_ENV) or getpass.getpass("password: ")
         try:
             await create_user(sessionmaker, args.email, password, UserRole(args.role))
         except UserExistsError:
