@@ -1,0 +1,151 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-api-prefix
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: promptguard-ingress
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  stripPrefix:
+    prefixes:
+      - /api
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: block-metrics
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: promptguard-ingress
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  replacePath:
+    path: /__blocked_metrics
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: security-headers
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: promptguard-ingress
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  headers:
+    contentTypeNosniff: true
+    frameDeny: true
+    referrerPolicy: no-referrer
+    permissionsPolicy: "geolocation=(), microphone=(), camera=(), payment=()"
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: chat-ratelimit
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: promptguard-ingress
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  # Mitigates DoS-to-503 against the fail-closed ML classifier (OWASP API4:2023).
+  rateLimit:
+    average: 10
+    period: 1m
+    burst: 5
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: api-body-limit
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: promptguard-ingress
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  buffering:
+    maxRequestBodyBytes: 1048576
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: promptguard
+  namespace: promptguard
+  labels:
+    app.kubernetes.io/name: promptguard-ingress
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  entryPoints:
+    - web
+  routes:
+    # Block /api/metrics from external clients (scraped in-cluster by Prometheus only).
+    - match: Host(`promptguard.internal`) && PathPrefix(`/api/metrics`)
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: security-headers
+        - name: block-metrics
+      services:
+        - name: api-gateway
+          port: 8000
+    # Rate-limited /api/chat endpoint.
+    - match: Host(`promptguard.internal`) && Path(`/api/chat`)
+      kind: Rule
+      priority: 80
+      middlewares:
+        - name: security-headers
+        - name: chat-ratelimit
+        - name: api-body-limit
+        - name: strip-api-prefix
+      services:
+        - name: api-gateway
+          port: 8000
+    # OpenAPI schema requested at /openapi.json by Swagger UI.
+    - match: Host(`promptguard.internal`) && Path(`/openapi.json`)
+      kind: Rule
+      priority: 70
+      middlewares:
+        - name: security-headers
+      services:
+        - name: api-gateway
+          port: 8000
+    # All other API endpoints (/api/auth/*, /api/audit/*, /api/health*).
+    - match: Host(`promptguard.internal`) && PathPrefix(`/api`)
+      kind: Rule
+      priority: 60
+      middlewares:
+        - name: security-headers
+        - name: api-body-limit
+        - name: strip-api-prefix
+      services:
+        - name: api-gateway
+          port: 8000
+    # CISO Dashboard SPA.
+    - match: Host(`promptguard.internal`) && PathPrefix(`/ciso`)
+      kind: Rule
+      priority: 40
+      middlewares:
+        - name: security-headers
+      services:
+        - name: frontend-ciso
+          port: 8080
+    # Chat SPA (default catch-all).
+    - match: Host(`promptguard.internal`)
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: security-headers
+      services:
+        - name: frontend-chat
+          port: 8080

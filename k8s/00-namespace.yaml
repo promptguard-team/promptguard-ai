@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: promptguard
+  labels:
+    environment: production
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/enforce: baseline
+    app.kubernetes.io/name: promptguard
+    app.kubernetes.io/part-of: promptguard
+    app.kubernetes.io/managed-by: kustomize

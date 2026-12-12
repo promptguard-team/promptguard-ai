@@ -6,6 +6,7 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
+        args: [--allow-multiple-documents]
       - id: check-json
 
   # 2. Security: DevSecOps Secret Detection
@@ -13,14 +14,14 @@ repos:
     rev: v1.4.0
     hooks:
       - id: detect-secrets
-        exclude: '(\.env\.example|(models|data)/.*\.card\.json)$'
+        exclude: '(\.env\.example|(models|data)/.*\.card\.json|k8s/.*sealed-secrets.*\.yaml)$'
 
   # 3. Python: Ultrasfast Linter & Formatter
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.3.0
     hooks:
       - id: ruff
-        args: [ --fix ] 
+        args: [ --fix ]
       - id: ruff-format
 
   # 4. JavaScript/React: Prettier Formatter
