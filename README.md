@@ -116,7 +116,9 @@ Neither is implemented.
 
 ## API Gateway Endpoints
 
-- `POST /auth/register` — create an account (email, password).
+- `POST /auth/register` — create an account (email, password). Not exposed
+  through the reverse proxy: operators create accounts with
+  `docker compose exec api python -m app.cli create-user <email>` instead.
 - `POST /auth/login` — exchange credentials for a JWT access token.
 - `GET /auth/me` — return the authenticated user's own account.
 - `POST /chat` — proxy a prompt to the LLM provider; blocks and audits any

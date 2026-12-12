@@ -111,12 +111,19 @@ docker compose run --rm api alembic upgrade head
 
 ### 👤 CISO Account
 
-Registration always creates a `chat_user`. The `ciso` role, which opens the
-`/audit` endpoints, can only be granted from inside the gateway container —
-there is deliberately no HTTP endpoint for it.
+Accounts are created by an operator from inside the gateway container; the
+reverse proxy does not expose `/auth/register`. The `ciso` role, which opens
+the `/audit` endpoints, is likewise granted only from inside the container —
+there is deliberately no HTTP endpoint for either.
 
-1. Register the account normally (`POST /auth/register`).
-2. Grant the role:
+1. Create the account (the command prompts for a password of at least 8
+   characters; set `PROMPTGUARD_PASSWORD` instead to script it):
+
+```bash
+docker compose exec api python -m app.cli create-user <email>
+```
+
+2. Grant the role (or pass `--role ciso` to `create-user` in step 1):
 
 ```bash
 docker compose exec api python -m app.cli set-role <email> ciso
@@ -124,7 +131,7 @@ docker compose exec api python -m app.cli set-role <email> ciso
 
 - To revoke it, run the same command with `chat_user`. It takes effect on the
   user's next request; an already-issued token does not keep the old role.
-- **Problem:** `no user with email ...` — the account is not registered yet,
+- **Problem:** `no user with email ...` — the account has not been created yet,
   or the email has a typo (case does not matter).
 
 ---

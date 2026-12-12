@@ -59,3 +59,72 @@ async def test_ciso_headers_fixture_is_a_ciso(client, ciso_headers):
 
     assert resp.status_code == 200
     assert resp.json()["role"] == "ciso"
+
+
+# --- create-user -----------------------------------------------------------
+
+from app.cli import UserExistsError, create_user  # noqa: E402
+from app.core.security import verify_password  # noqa: E402
+
+
+async def _user_of(app, email):
+    async with app.state.sessionmaker() as session:
+        result = await session.execute(select(User).where(User.email == email))
+        return result.scalar_one_or_none()
+
+
+async def test_create_user_stores_a_chat_user_with_a_hashed_password(app):
+    await create_user(app.state.sessionmaker, "New.Hire@Example.com", "secret123")
+
+    user = await _user_of(app, "new.hire@example.com")
+    assert user is not None
+    assert user.role is UserRole.chat_user
+    assert user.hashed_password != "secret123"
+    assert verify_password("secret123", user.hashed_password)
+
+
+async def test_create_user_can_set_the_ciso_role(app):
+    await create_user(
+        app.state.sessionmaker, "boss@example.com", "secret123", role=UserRole.ciso
+    )
+
+    assert await _role_of(app, "boss@example.com") is UserRole.ciso
+
+
+async def test_create_user_rejects_a_duplicate_email(app):
+    await create_user(app.state.sessionmaker, "dup@example.com", "secret123")
+
+    with pytest.raises(UserExistsError):
+        await create_user(app.state.sessionmaker, "DUP@example.com", "another123")
+
+
+async def test_create_user_rejects_a_short_password(app):
+    with pytest.raises(ValueError):
+        await create_user(app.state.sessionmaker, "short@example.com", "1234567")
+
+    assert await _user_of(app, "short@example.com") is None
+
+
+async def test_run_create_user_reads_the_password_from_the_environment(
+    app, client, monkeypatch, capsys
+):
+    monkeypatch.setenv("PROMPTGUARD_PASSWORD", "secret123")
+
+    code = await run(["create-user", "cli@example.com"], app.state.sessionmaker)
+
+    assert code == 0
+    assert "cli@example.com" in capsys.readouterr().out
+    resp = await client.post(
+        "/auth/login", json={"email": "cli@example.com", "password": "secret123"}
+    )
+    assert resp.status_code == 200
+
+
+async def test_run_create_user_returns_1_on_duplicate_email(app, monkeypatch, capsys):
+    monkeypatch.setenv("PROMPTGUARD_PASSWORD", "secret123")
+    await create_user(app.state.sessionmaker, "dup@example.com", "secret123")
+
+    code = await run(["create-user", "dup@example.com"], app.state.sessionmaker)
+
+    assert code == 1
+    assert "dup@example.com" in capsys.readouterr().err
