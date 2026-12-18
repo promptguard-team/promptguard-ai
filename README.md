@@ -1,161 +1,135 @@
 # PromptGuard AI 🛡️
 
-Secure AI TRiSM-inspired proxy platform featuring an LLM gateway, CISO analytics, and a safe chat interface. Engineering project.
+[![Proxy CI](https://github.com/promptguard-team/promptguard-ai/actions/workflows/proxy-ci.yml/badge.svg)](https://github.com/promptguard-team/promptguard-ai/actions/workflows/proxy-ci.yml)
+[![ML Classifier CI](https://github.com/promptguard-team/promptguard-ai/actions/workflows/ml-classifier-ci.yml/badge.svg)](https://github.com/promptguard-team/promptguard-ai/actions/workflows/ml-classifier-ci.yml)
+[![Frontend Chat CI](https://github.com/promptguard-team/promptguard-ai/actions/workflows/frontend-chat-ci.yml/badge.svg)](https://github.com/promptguard-team/promptguard-ai/actions/workflows/frontend-chat-ci.yml)
+[![Frontend CISO CI](https://github.com/promptguard-team/promptguard-ai/actions/workflows/frontend-ciso-ci.yml/badge.svg)](https://github.com/promptguard-team/promptguard-ai/actions/workflows/frontend-ciso-ci.yml)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
-## Architecture
+**PromptGuard AI** is a self-hosted **AI TRiSM** (AI Trust, Risk and Security Management) **security proxy gateway** for Large Language Models. It sits between end users and any OpenAI-compatible LLM API to inspect prompts and responses in real time, block attacks and secret leaks, and give security teams full audit visibility.
 
-The project is based on a microservices architecture (Monorepo) targeted for deployment on a **k3s** cluster.
+---
 
-- **Frontend Chat:** Vue 3 + Quasar (User interface for prompts)
-- **Frontend CISO:** Vue 3 + Quasar (Analytics dashboard for security)
-- **API Gateway Proxy:** FastAPI (Authorization gateway and LLM proxy)
-- **ML Classifier:** FastAPI + PyTorch (XLM-RoBERTa prompt-injection scoring, Polish and English)
-- **Database:** PostgreSQL
+## Why PromptGuard AI?
 
-## Repository Structure
+Organizations adopting LLMs face two immediate security risks highlighted in the [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/):
 
-```text
-promptguard-ai/
-├── .github/                # CI/CD configuration and Issue templates
-├── docs/                   # Project documentation
-├── frontend-chat/          # Chat application code
-├── frontend-ciso/          # CISO dashboard code
-├── api-gateway/            # Proxy gateway code
-├── ml-classifier/          # ML model code
-├── k8s/                    # Kubernetes deployment manifests
-└── docker-compose.yml      # Local development environment
+1. **Prompt Injection & Jailbreaking** — malicious instructions typed directly into chat or hidden inside pasted documents to override system rules.
+2. **Sensitive Data & Secret Leakage** — employees accidentally pasting API keys, private keys, or national IDs (PESEL), or the model echoing sensitive data back in responses.
+
+PromptGuard AI enforces **defense-in-depth** at the gateway boundary without modifying the upstream LLM:
+
+- **Layer 1 — Deterministic DLP & Normalization:** Strips zero-width characters, collapses spaced-out tokens, and normalizes Cyrillic homoglyphs before scanning both prompts and LLM responses for AWS keys, OpenAI keys, private key blocks, and checksum-validated PESEL numbers. Matched secrets are redacted (`[REDACTED:<rule>]`) before reaching audit storage.
+- **Layer 2 — Offline ML Prompt-Injection Classifier:** A fine-tuned multilingual **XLM-RoBERTa** model (Polish & English) scores prompt intent (`0.0–1.0`) using sliding windows and SHA-256-verified `safetensors` weights loaded 100% offline.
+- **Fail-Closed by Default:** If the ML classifier is unavailable, timed out, or overloaded, requests fail closed (`503`) and never reach the upstream LLM (`CLASSIFIER_FAIL_CLOSED=true`).
+- **CISO Analytics & Audit Trail:** Every request, decision, score, and redacted payload is logged to PostgreSQL and exposed through a role-protected (`ciso`) dashboard with KPIs, time-series trends, and event inspection.
+- **Hardened DevSecOps & K3s GitOps:** Non-root minimal containers, `cap_drop: ALL`, `read_only` root filesystems, Kubernetes `NetworkPolicy` isolation, Pod Security Admission, Bitnami Sealed Secrets, Trivy/Bandit/detect-secrets CI gates, and Prometheus + Grafana observability with automated alerting.
+
+---
+
+## Architecture at a Glance
+
+```mermaid
+flowchart LR
+    User["End User / CISO"] --> Edge["Nginx (Dev) / Traefik Ingress (K3s)"]
+    Edge --> ChatUI["Frontend Chat<br/>Vue 3 + Quasar"]
+    Edge --> CisoUI["Frontend CISO<br/>Vue 3 + Chart.js"]
+    Edge --> GW["API Gateway<br/>FastAPI + RBAC + DLP"]
+
+    GW -->|"Layer 2: /classify"| ML["ML Classifier<br/>XLM-RoBERTa (Offline)"]
+    GW -->|"Redacted Audit & Users"| DB[("PostgreSQL 15")]
+    GW -->|"Clean Prompts"| LLM["Upstream LLM API<br/>(OpenAI-compatible)"]
+
+    Prom["Prometheus"] -->|"Scrape /metrics"| GW
+    Prom -->|"Scrape /metrics"| ML
+    Prom -->|"Scrape DB"| DB
+    Grafana["Grafana<br/>Dashboards & Alerts"] --> Prom
 ```
 
-## How to Run Locally
+For component internals, API contracts, and architectural decisions, see [docs/architecture.md](docs/architecture.md).
 
-You do not need a local k8s cluster for development. We use Docker.
+---
 
-1. Copy the environment variables file:
-   `cp .env.example .env` (and fill in the keys)
-   - `PROXY_SECRET_KEY` is required and must be at least 32 characters — it
-     signs every JWT the gateway issues. Generate one with:
-     `openssl rand -hex 32`
-   - `GRAFANA_ADMIN_PASSWORD` is required — Grafana will not start with the
-     default `admin`/`admin` password. Generate one with:
-     `openssl rand -hex 16`
-2. Run the entire environment with:
-   `docker compose up --build`
-3. Open the applications:
+## Interface Preview
 
-   | What       | URL                                                                                                                         |
-   | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-   | Chat       | http://localhost:8080/                                                                                                      |
-   | CISO panel | http://localhost:8080/ciso/ (needs the `ciso` role, see `docs/LOCAL_SETUP_PL.md`)                                           |
-   | Prometheus | http://localhost:9090                                                                                                       |
-   | Grafana    | http://localhost:3000 (credentials from `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` in `.env`; dashboard _PromptGuard_) |
+|   Secure Chat (Blocked Prompt / DLP)    |             CISO Analytics Dashboard              |
+| :-------------------------------------: | :-----------------------------------------------: |
+| ![Secure Chat](docs/assets/chat-ui.png) | ![CISO Dashboard](docs/assets/ciso-dashboard.png) |
 
-   Grafana comes up with the Prometheus datasource and the _PromptGuard_
-   dashboard provisioned from `grafana/`. Edit the JSON there, not in the UI:
-   changes made in Grafana are not saved back.
+|             Grafana Observability Dashboard             |
+| :-----------------------------------------------------: |
+| ![Grafana Dashboard](docs/assets/grafana-dashboard.png) |
 
-### Running on Windows
+---
 
-- **`docker compose up --build` fails with `additional privileges requested:
-pass "--allow=fs.read=...\Dockerfile"`.** Compose builds through buildx
-  bake, which compares paths case-sensitively. A terminal opened as `c:\...`
-  (VS Code does this) gives the build context a lowercase drive letter while
-  the Dockerfile path gets an uppercase one, so bake treats the Dockerfile as
-  outside the context. Change into the repository with an uppercase drive
-  letter and run compose again:
+## Quick Start (Docker Compose)
 
-  ```powershell
-  cd C:\path\to\promptguard-ai
-  docker compose up --build
-  ```
+Run the full stack locally (Chat UI, CISO Panel, API Gateway, offline ML Classifier, PostgreSQL, Prometheus, and Grafana):
 
-- **Frontend edits do not reload.** Docker Desktop on Windows does not pass
-  file-change events into bind mounts, so the Vite dev servers never see an
-  edit. Set `VITE_WATCH_POLLING=true` in `.env` and recreate the `chat` and
-  `ciso` containers (`docker compose up -d chat ciso`). Polling costs some CPU,
-  so it is off by default.
+```bash
+cp .env.example .env
+# Set PROXY_SECRET_KEY (min 32 chars), GRAFANA_ADMIN_PASSWORD, and your LLM API credentials in .env
+docker compose up --build
+```
 
-### Database schema (Alembic)
+Once healthy, create an operator/CISO account and open the apps:
 
-Alembic owns the schema. The `api` container runs `alembic upgrade head` before
-uvicorn starts (the production image does the same through its entrypoint), and
-the gateway refuses to start if the database is not at the migrations' head —
-a running gateway with no schema would pass every health check while failing to
-audit the prompts it forwards.
+```bash
+docker compose exec api python -m app.cli create-user admin@example.com --role ciso
+```
 
-- **Fresh database** — nothing to do. The first `docker compose up` creates the
-  schema from the migrations.
-- **Database created before Alembic was introduced** — the old startup code
-  built the tables with `create_all`, and `db_data` survives
-  `docker compose down`, so such a volume still exists on most dev machines.
-  Its tables are there but unstamped, so the baseline revision fails
-  (`type "userrole" already exists`) and the `api` container restarts in a
-  loop: compose chains the migration and uvicorn with `&&`.
-  Record the baseline as already applied, once, then start normally:
+| Service        | Local URL                     |
+| -------------- | ----------------------------- |
+| Secure Chat    | `http://localhost:8080/`      |
+| CISO Dashboard | `http://localhost:8080/ciso/` |
+| Grafana        | `http://localhost:3000/`      |
+| Prometheus     | `http://localhost:9090/`      |
 
-  ```bash
-  docker compose run --rm api alembic stamp 0001
-  docker compose up -d api
-  ```
+For full local setup, Windows caveats, pre-commit hooks, and Alembic troubleshooting, see **[docs/local-development.md](docs/local-development.md)**.
+For production-oriented **Kubernetes (K3s)** deployment with Kustomize and Sealed Secrets, see **[docs/kubernetes-deployment.md](docs/kubernetes-deployment.md)**.
 
-  `alembic stamp` only writes the revision marker; it changes no tables. Later
-  revisions then apply on top of it as usual. To throw the old data away
-  instead, run `docker compose down -v` and start again.
+---
 
-**Known limitation — concurrent replicas.** Every gateway container runs
-`alembic upgrade head` on startup, and Alembic takes no advisory lock, so on a
-first deploy two replicas can run the same migration at once and one of them
-loses: it fails, and the startup check then refuses to serve a half-applied
-schema, so the container exits non-zero and the orchestrator restarts it. By
-then the winner has finished and the restarted replica finds the schema already
-at head, so the deploy converges on its own — the failure is loud, fail-closed
-and self-healing, not silent. A container restarting once during a schema change
-is therefore expected. Removing the restart means taking the upgrade out of the
-replicas: a one-shot migration job (a Kubernetes Job, or a dedicated compose
-service the others wait on), or wrapping the upgrade in a `pg_advisory_lock`.
-Neither is implemented.
+## Documentation
 
-## API Gateway Endpoints
+| Document                                                       | Description                                                                                        |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [docs/architecture.md](docs/architecture.md)                   | System architecture, `/api/chat` request flow, API endpoints, and design decisions                 |
+| [docs/local-development.md](docs/local-development.md)         | Local Docker Compose setup, `.env` configuration, user management, pre-commit, and troubleshooting |
+| [docs/kubernetes-deployment.md](docs/kubernetes-deployment.md) | Single-node K3s deployment runbook (Kustomize, Sealed Secrets, Day-2 ops, disaster recovery)       |
+| [docs/security.md](docs/security.md)                           | Threat model (OWASP LLM Top 10 & MITRE ATLAS), DevSecOps controls, and known limitations           |
+| [ml-classifier/README.md](ml-classifier/README.md)             | XLM-RoBERTa model card, SHA-256 verification, sliding windows, latency, and evaluation             |
+| [docs/poc/raport-poc.md](docs/poc/raport-poc.md)               | Proof-of-Concept evaluation and threshold calibration report _(Polish)_                            |
+| [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)             | GitFlow workflow, commit conventions, and pull request requirements                                |
 
-- `POST /auth/register` — create an account (email, password). Not exposed
-  through the reverse proxy: operators create accounts with
-  `docker compose exec api python -m app.cli create-user <email>` instead.
-- `POST /auth/login` — exchange credentials for a JWT access token.
-- `GET /auth/me` — return the authenticated user's own account.
-- `POST /chat` — proxy a prompt to the LLM provider; blocks and audits any
-  request or reply containing a detected credential or PESEL. Text is
-  inspected in a normalized form (zero-width characters removed, spaced-out
-  characters joined, look-alike Cyrillic letters in mixed words mapped to
-  Latin) while the original is forwarded; matched secrets are stored in the
-  audit as `[REDACTED:<rule>]`. After the rule engine, the prompt is scored by the ML Classifier (Layer 2): at or above
-  `CLASSIFIER_BLOCK_THRESHOLD` it is blocked, at or above
-  `CLASSIFIER_REVIEW_THRESHOLD` it is allowed but flagged for review. If the
-  classifier gives no usable verdict (down, queue full, timeout, malformed
-  reply) the request fails closed: `503`, the prompt never reaches the LLM, and
-  the audit row records `action = classifier_error`, `ml_status = unavailable`.
-  `CLASSIFIER_FAIL_CLOSED=false` switches to fail-open: the prompt is forwarded
-  unscored and recorded as `allowed` with `ml_status = unavailable`.
-- `GET /health` — liveness check.
-- `GET /health/db` — database connectivity check.
-- `GET /metrics` — Prometheus exposition: HTTP request counts and latency,
-  `/chat` decisions by `action`/`ml_status`, flagged prompts, and classifier
-  round-trip time by outcome. Blocked at the nginx edge; scraped directly by
-  the compose Prometheus.
+---
 
-## ML Classifier Endpoints
+## Tech Stack
 
-- `POST /classify` — score one prompt; returns `label`, `score` (P(injection))
-  and `model_version`. It returns a measurement, never a verdict.
-- `GET /health` — readiness probe; reports `model_version` and whether the
-  served model is a stub (`false` for the current model).
-- `GET /metrics` — Prometheus exposition: HTTP metrics, model inference time,
-  the score distribution, and the served `model_version`.
+| Layer                 | Technologies                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| **Frontends**         | Vue 3, TypeScript, Quasar, Pinia, Chart.js, DOMPurify, Vitest, `nginx-unprivileged`           |
+| **API Gateway**       | Python 3.11, FastAPI, Async SQLAlchemy (`asyncpg`), Alembic, JWT (HS256), Argon2              |
+| **ML Classifier**     | Python 3.14, FastAPI, PyTorch (CPU), HuggingFace `safetensors` (`xlm-roberta-base`)           |
+| **Data & Edge**       | PostgreSQL 15, Nginx (dev), Traefik v3 Ingress (K3s)                                          |
+| **Observability**     | Prometheus, `postgres-exporter`, Grafana (provisioned dashboard & 4 alert rules)              |
+| **DevSecOps & CI/CD** | GitHub Actions, GHCR, Trivy, Bandit, `detect-secrets`, K3s, Kustomize, Bitnami Sealed Secrets |
 
-The classifier serves the pinned XLM-RoBERTa model. See
-[ml-classifier/README.md](ml-classifier/README.md) for the model, its known
-false positives, latency and how to deliver a new version. The gateway
-thresholds (block 0.998, review 0.99) were calibrated on the PoC evaluation
-set; see [docs/poc/raport-poc.md](docs/poc/raport-poc.md).
+---
 
-## How to Contribute
+## Project Context & Team
 
-Please read the [CONTRIBUTING.md](.github/CONTRIBUTING.md) file before writing your first line of code!
+PromptGuard AI was developed as a 4-person **Engineering Thesis** project, structured around clear domain ownership:
+
+- **DevOps / DevSecOps & Architecture** — container hardening, CI/CD & GHCR pipelines, K3s cluster, Kustomize manifests, Sealed Secrets, NetworkPolicies, and Prometheus/Grafana observability.
+- **AI / Machine Learning** — dataset curation, XLM-RoBERTa fine-tuning, offline model verification (`safetensors` + SHA-256), sliding-window inference, and latency benchmarking.
+- **Cybersecurity (Red Team)** — attack taxonomy (OWASP LLM Top 10 / MITRE ATLAS), bilingual PL/EN adversarial test suites, PoC evaluation, and end-to-end security testing.
+- **Fullstack Engineering** — Secure Chat & CISO Vue 3/Quasar apps, FastAPI gateway, authentication/RBAC, DLP inspection engine, audit API, and Alembic migrations.
+
+---
+
+## License
+
+Copyright © 2026 Maksymilian Polak, Oskar Petrykowski, Łukasz Zieliński, Maks Kupczyk.
+
+This project is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** — permitted for personal, academic, research, and non-commercial use only; commercial use is prohibited.
