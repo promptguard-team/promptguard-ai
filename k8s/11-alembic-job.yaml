@@ -9,8 +9,8 @@ metadata:
     app.kubernetes.io/component: database
     app.kubernetes.io/managed-by: kustomize
 spec:
-  backoffLimit: 4
-  activeDeadlineSeconds: 180
+  backoffLimit: 6
+  activeDeadlineSeconds: 600
   ttlSecondsAfterFinished: 600
   template:
     metadata:

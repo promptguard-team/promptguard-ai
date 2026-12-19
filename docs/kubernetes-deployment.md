@@ -40,6 +40,13 @@ Verified on a **Debian Linux Server VM (KVM)** with no GUI:
 ### Step 1 — Host Hardening (Debian VM)
 
 - Create a non-root sudo user, copy your SSH public key, and disable root/password SSH login.
+- Disable swap persistently for deterministic container memory limits:
+
+```bash
+sudo swapoff -a
+sudo sed -i '/\sswap\s/s/^/#/' /etc/fstab
+```
+
 - Enable UFW allowing SSH (`22`), Traefik (`80`, `443`), K3s API (`6443`), and K3s internal CIDRs (`10.42.0.0/16`, `10.43.0.0/16`):
 
 ```bash
@@ -73,19 +80,47 @@ export KUBECONFIG=~/.kube/promptguard-k3s.yaml
 kubectl get nodes
 ```
 
-### Step 3 — Install Bitnami Sealed Secrets (Workstation)
+### Step 3 — Install Bitnami Sealed Secrets & Provision Secrets (Workstation)
 
 ```bash
 kubectl apply -f https://github.com/bitnami/sealed-secrets/releases/download/v0.35.0/controller.yaml
 kubectl -n kube-system rollout status deployment/sealed-secrets-controller
 ```
 
+> **Fresh cluster note:** The committed `k8s/02-sealed-secrets.yaml` is encrypted with the original cluster's keypair and cannot be decrypted by a newly installed controller. Before Step 4, either restore your controller key backup (see [Section 6](#6-disaster-recovery-for-sealed-secrets)) **or** re-seal `k8s/02-sealed-secrets.yaml` for the new cluster:
+>
+> ```bash
+> PG_USER="pguser"
+> PG_PASS="$(openssl rand -hex 16)"
+> kubectl create secret generic promptguard-secrets \
+>   --namespace promptguard \
+>   --from-literal=POSTGRES_USER="$PG_USER" \
+>   --from-literal=POSTGRES_PASSWORD="$PG_PASS" \
+>   --from-literal=DATA_SOURCE_NAME="postgresql://${PG_USER}:${PG_PASS}@postgres:5432/promptguard_db?sslmode=disable" \
+>   --from-literal=PROXY_SECRET_KEY="$(openssl rand -hex 32)" \
+>   --from-literal=OPENAI_API_KEY="<your-llm-api-key>" \
+>   --from-literal=GRAFANA_ADMIN_USER="admin" \
+>   --from-literal=GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 16)" \
+>   --dry-run=client -o yaml \
+> | kubeseal --format yaml > k8s/02-sealed-secrets.yaml
+> ```
+
 ### Step 4 — Deploy the Entire Stack (Workstation)
 
 ```bash
 kubectl apply -k k8s/
+kubectl -n promptguard wait --for=condition=complete job/alembic-migrate --timeout=600s
 kubectl -n promptguard get pods,pvc,svc
 ```
+
+> **Cold-start tip:** On a brand-new node, containerd pulls all images (including the offline `ml-classifier` weights) in parallel. If `job/alembic-migrate` ever fails with `DeadlineExceeded` before PostgreSQL finishes initializing, re-run it and restart `api-gateway`:
+>
+> ```bash
+> kubectl -n promptguard delete job alembic-migrate --ignore-not-found
+> kubectl apply -f k8s/11-alembic-job.yaml
+> kubectl -n promptguard wait --for=condition=complete job/alembic-migrate --timeout=180s
+> kubectl -n promptguard rollout restart deployment/api-gateway
+> ```
 
 Add local host entries on your workstation:
 
@@ -177,4 +212,4 @@ If you rebuild K3s from scratch on a new VM, the new controller will have a **di
    On a fresh cluster, apply `sealed-secrets-key-backup.yaml` **before** installing `sealed-secrets-controller`, then run `kubectl apply -k k8s/`.
 
 2. **Re-seal secrets for the new cluster:**
-   Generate a fresh `k8s/02-sealed-secrets.yaml` using `kubectl create secret ... --dry-run=client -o yaml | kubeseal --format yaml > k8s/02-sealed-secrets.yaml`.
+   Generate a fresh `k8s/02-sealed-secrets.yaml` using the `kubectl create secret ... | kubeseal` command in [Step 3](#step-3--install-bitnami-sealed-secrets--provision-secrets-workstation) (providing all 7 keys: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATA_SOURCE_NAME`, `PROXY_SECRET_KEY`, `OPENAI_API_KEY`, `GRAFANA_ADMIN_USER`, and `GRAFANA_ADMIN_PASSWORD`).
